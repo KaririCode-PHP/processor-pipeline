@@ -10,6 +10,12 @@ Every gate of §29.1 passes on a local run. The status stays PENDING until the
 open items of §5 are closed; it turns PASS when §5 is empty, and FAIL if a gate
 fails.
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change.
+
 ## 1. Gates (Spec V4.3.3 §29.1)
 
 All numbers come from one local run on 2026-10-26 (§2), not from CI.

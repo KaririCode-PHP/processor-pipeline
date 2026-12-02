@@ -51,17 +51,19 @@
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
         "complexity": [
-            "php tools/complexity.php",
+            "kcode complexity src tools/complexity-baseline.json",
             "kcode run phpstan analyse -c phpstan-complexity.neon --no-progress --memory-limit=1G"
         ],
         "infection": "kcode run infection --threads=max --show-mutations",
         "security": [
-            "php tools/secret-scan.php",
+            "@composer validate --strict",
             "@composer audit --locked",
             "@composer audit --locked --working-dir=.kcode",
+            "kcode secret:scan",
+            "kcode secret:scan --self-test",
             "kcode test --group=fail-closed"
         ],
-        "sbom": "php tools/sbom.php sbom.cdx.json",
+        "sbom": "kcode sbom sbom.cdx.json",
         "check": [
             "@cs-check",
             "@phpstan",

@@ -254,7 +254,7 @@ The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://githu
 Install `kcode` once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/latest/download/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

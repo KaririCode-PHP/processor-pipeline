@@ -1,6 +1,6 @@
 # ADR-009: Quality toolchain through KaririCode Devkit, with the root configs
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-02 (KaririCode Devkit 1.3.1)
 - **Date:** 2026-11-27
 - **Component:** kariricode/processor-pipeline 3.0.0
 
@@ -13,8 +13,15 @@ The 3.0.0 work put the gates of QD-V433-COMPLIANCE §1 in `require-dev`: PHPStan
 - `require-dev` is removed. `devkit.php` pins the tools exactly: PHPUnit 11.5.56, PHPStan 2.3.7 with tomasvotruba/cognitive-complexity 1.2.0, Psalm 6.19.1, PHP-CS-Fixer 3.95.27 and Infection 0.35.5. kcode installs them into `.kcode/vendor/`.
 - The root configs stay and are what kcode runs: `phpunit.xml.dist`, `phpstan.neon`, `phpstan-complexity.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json.dist`. Paths that pointed into `vendor/` point into `.kcode/vendor/`.
 - The gates and commands are unchanged: `composer check`, `composer infection`, `composer sbom`. The scripts call kcode, and `composer security` also audits the toolchain.
-- `composer.lock` is committed and holds the runtime only: kariricode/contract 2.12.0. `tools/sbom.php` reads the development components from `.kcode/composer.lock`.
-- CI and the release workflow download kcode 1.2.1 by version and check its SHA-256 before `kcode init`. Actions stay pinned by commit SHA.
+- `composer.lock` is committed and holds the runtime only: kariricode/contract 2.12.0. `kcode sbom` reads the development components from `.kcode/composer.lock`.
+- CI and the release workflow download kcode 1.3.1 by version and check its SHA-256 before `kcode init`. Actions stay pinned by commit SHA.
+
+Amended 2026-12-02: the complexity check, the secret scan and the SBOM
+run from KaririCode Devkit 1.3.1 (`kcode complexity`, `kcode secret:scan`,
+`kcode sbom`), which ships them since 1.3.0. The copies in `tools/` are
+gone, `tools/complexity-baseline.json` lists the accepted breaches, CI
+pins kcode 1.3.1 by version and SHA-256, and the tool versions pinned in
+`devkit.php` do not change.
 
 ## Alternatives Considered
 
