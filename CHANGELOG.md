@@ -100,5 +100,6 @@ First ARFA 1.3 release; its documents call it V4.0.
 - `ProcessingResultCollection` has no processed data and no `toArray()`;
   `clear()` became `reset()`.
 
-[3.0.0]: https://github.com/KaririCode-Framework/kariricode-processor-pipeline/compare/v2.0.0...develop
-[2.0.0]: https://github.com/KaririCode-Framework/kariricode-processor-pipeline/compare/v1.3.2...v2.0.0
+[3.1.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v2.0.0...v3.0.0
+[2.0.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v1.3.2...v2.0.0

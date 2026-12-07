@@ -23,8 +23,8 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/KaririCode-Framework/kariricode-processor-pipeline/issues",
-        "source": "https://github.com/KaririCode-Framework/kariricode-processor-pipeline"
+        "issues": "https://github.com/KaririCode-PHP/processor-pipeline/issues",
+        "source": "https://github.com/KaririCode-PHP/processor-pipeline"
     },
     "require": {
         "php": "^8.4",
