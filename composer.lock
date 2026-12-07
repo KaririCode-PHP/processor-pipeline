@@ -8,26 +8,20 @@
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.12.0",
+            "version": "v2.12.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "c914786d536c5f0c5f46c04e2d42ef715223077e"
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/c914786d536c5f0c5f46c04e2d42ef715223077e",
-                "reference": "c914786d536c5f0c5f46c04e2d42ef715223077e",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/de1903f65d512a5d090c7f42dd0cb70f062de99c",
+                "reference": "de1903f65d512a5d090c7f42dd0cb70f062de99c",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.64",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^11.5",
-                "vimeo/psalm": "^6.0"
             },
             "type": "library",
             "extra": {
@@ -71,10 +65,10 @@
                 "php"
             ],
             "support": {
-                "issues": "https://github.com/KaririCode-Framework/kariricode-contract/issues",
-                "source": "https://github.com/KaririCode-Framework/kariricode-contract"
+                "issues": "https://github.com/KaririCode-PHP/contract/issues",
+                "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-11-27T02:50:22+00:00"
+            "time": "2026-12-07T20:01:31+00:00"
         }
     ],
     "packages-dev": [],
