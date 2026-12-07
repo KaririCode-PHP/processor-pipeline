@@ -170,4 +170,21 @@ final class PipelineObservabilityTest extends TestCase
             $this->assertLessThanOrEqual($elapsed, $event['durationNs']);
         }
     }
+
+    public function testANestedPipelineKeepsItsOwnObserver(): void
+    {
+        $innerLog = new RecordingObserver();
+        $outerLog = new RecordingObserver();
+        $inner = new Pipeline([StubProcessor::trim(), StubProcessor::uppercase()], $innerLog);
+        $outer = new Pipeline([$inner, StubProcessor::append('!')], $outerLog);
+
+        $this->assertSame('A!', $outer->process(' a '));
+
+        $stages = static fn(RecordingObserver $log): array => array_map(
+            static fn(array $event): array => [$event['event'], $event['stage'], $event['processor']],
+            $log->events,
+        );
+        $this->assertSame([['succeeded', 0, StubProcessor::class], ['succeeded', 1, StubProcessor::class]], $stages($innerLog));
+        $this->assertSame([['succeeded', 0, Pipeline::class], ['succeeded', 1, StubProcessor::class]], $stages($outerLog));
+    }
 }

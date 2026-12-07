@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [3.1.0] - 2026-12-07
+
+### Added
+
+- `Pipeline` implements `KaririCode\Contract\Processor\Processor`: a whole
+  pipeline can be a stage of another pipeline, keeping its own observer, be
+  registered in a `ProcessorRegistry`, or go wherever the port is expected,
+  such as kariricode/event-dispatcher's `ProcessorPipelineBridge`, without an
+  adapter (ADR-004, Amendment). `process()` is unchanged.
+
 ## [3.0.0] - 2026-11-27
 
 Brings the component to KaririCode Spec V4.3.3 and kariricode/contract 2.11.

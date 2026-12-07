@@ -58,7 +58,8 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  *              index. The same processor instance may occupy several stages.
  * State        The value travelling through the pipeline. The Processor
  *              contract types it as `mixed`; the pipeline never inspects it.
- * Processor    Any {@see Processor}: `process(mixed $input): mixed`.
+ * Processor    Any {@see Processor}: `process(mixed $input): mixed`. A
+ *              Pipeline is one too, so a whole pipeline can be a stage.
  * Decorator    A processor that wraps another and exposes it through
  *              {@see ProcessorDecorator::innerProcessor()}.
  * Stage name   The fully-qualified class name of the innermost processor of
@@ -136,7 +137,7 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  * Every ```php example in this component's docblocks is executed by
  * tests/Documentation/DocblockExamplesTest.php. The example processors
  * (TrimProcessor, LowercaseProcessor, UpperCaseProcessor, RequiredValidator,
- * EmailValidator, LengthValidator, NestedPipelineProcessor), the StageLog
+ * EmailValidator, LengthValidator), the StageLog
  * observer and the `$registry` / `$builder` variables come from
  * tests/Documentation/prelude.php. Each `assert()` states the outcome and
  * fails the suite if the behaviour changes.
@@ -255,18 +256,21 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  * assert($caught->getPrevious()->getMessage() === 'Invalid email.'); // the cause stays out of the message
  * ```
  *
- * 6.9 Reach the root cause through nested pipelines
- * -------------------------------------------------
+ * 6.9 Nest a pipeline and reach the root cause
+ * --------------------------------------------
  *
- * A processor that runs its own pipeline produces a chain: the outer stage
- * wraps the inner pipeline's failure, which wraps the original throwable.
+ * A Pipeline is a {@see Processor}, so a whole pipeline can be one stage of
+ * another, keeping its own observer. A failure inside it produces a chain:
+ * the outer stage wraps the inner pipeline's failure, which wraps the
+ * original throwable. {@see withPipeline()} flattens instead: the stages
+ * of both run as stages of one pipeline.
  *
  * ```php
  * use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
  * use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
  *
  * $inner = $builder->buildPipeline('validator', ['required']);
- * $outer = new Pipeline([new TrimProcessor(), new NestedPipelineProcessor($inner)]);
+ * $outer = new Pipeline([new TrimProcessor(), $inner]);
  * $caught = null;
  *
  * try {
@@ -277,7 +281,7 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  *
  * assert($caught instanceof PipelineExecutionException);
  * assert($caught->context['stage'] === 1);
- * assert($caught->context['processor'] === NestedPipelineProcessor::class);
+ * assert($caught->context['processor'] === Pipeline::class);
  *
  * $nested = $caught->getPrevious();
  * assert($nested instanceof PipelineExecutionException);
@@ -585,8 +589,10 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  * - The contract's `Pipeline` interface (`addProcessor(): self`) is not
  *   implemented: copy semantics behind a mutating signature would silently
  *   drop processors — ADR-004.
- * - A Pipeline is not itself a Processor. To run one as a stage, wrap it in
- *   a small adapter (§6.9).
+ * - A Pipeline implements the contract's `Processor`, whose `process()` it
+ *   already had: it runs as a stage of another pipeline (§6.9) and goes
+ *   wherever the port is expected, such as the ProcessorPipelineBridge of
+ *   kariricode/event-dispatcher — ADR-004, Amendment (3.1.0).
  *
  * 15. Anti-Patterns
  * =================
@@ -711,7 +717,7 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  * @see \KaririCode\ProcessorPipeline\ProcessorRegistry          Registration
  * @see \KaririCode\ProcessorPipeline\Observer\PipelineObserver  Stage metrics
  */
-final readonly class Pipeline implements \Countable
+final readonly class Pipeline implements \Countable, Processor
 {
     /** @var list<Processor> */
     private array $processors;
@@ -770,6 +776,7 @@ final readonly class Pipeline implements \Countable
      *
      * @throws PipelineExecutionException When any stage throws; the cause is chained
      */
+    #[\Override]
     public function process(mixed $input): mixed
     {
         // The Processor contract is `mixed → mixed`: pipeline state is untyped by design.

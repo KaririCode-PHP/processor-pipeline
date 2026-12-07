@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\ProcessorPipeline\Tests\Unit\Pipeline;
 
+use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 use KaririCode\ProcessorPipeline\Handler\ProcessorHandler;
 use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
@@ -309,5 +310,43 @@ final class PipelineTest extends TestCase
         $this->assertCount(4, $combined);
         $this->assertSame(' X ', $left->withPipeline(new Pipeline([StubProcessor::uppercase()]))->process(' x '));
         $this->assertSame('X', $combined->process(' x '));
+    }
+
+    // ── A pipeline is a Processor ───────────────────────────────────
+
+    public function testAPipelineIsAProcessor(): void
+    {
+        $this->assertInstanceOf(Processor::class, new Pipeline());
+    }
+
+    public function testANestedPipelineRunsAsOneStage(): void
+    {
+        $inner = new Pipeline([StubProcessor::append('-b'), StubProcessor::append('-c')]);
+        $outer = new Pipeline([StubProcessor::append('-a'), $inner, StubProcessor::uppercase()]);
+
+        $this->assertSame('X-A-B-C', $outer->process('x'));
+        $this->assertCount(3, $outer);
+        $this->assertSame($inner, $outer->getProcessors()[1]);
+        $this->assertCount(5, $outer->withPipeline($inner), 'withPipeline() flattens instead');
+    }
+
+    public function testANestedPipelineFailureChainsBothStages(): void
+    {
+        $inner = new Pipeline([StubProcessor::identity(), StubFailingProcessor::withMessage('deep')]);
+        $outer = new Pipeline([StubProcessor::identity(), $inner]);
+
+        try {
+            $outer->process('x');
+            $this->fail('Expected PipelineExecutionException');
+        } catch (PipelineExecutionException $exception) {
+            $this->assertSame(1, $exception->context['stage']);
+            $this->assertSame(Pipeline::class, $exception->context['processor']);
+
+            $previous = $exception->getPrevious();
+            $this->assertInstanceOf(PipelineExecutionException::class, $previous);
+            $this->assertSame(1, $previous->context['stage']);
+            $this->assertSame(StubFailingProcessor::class, $previous->context['processor']);
+            $this->assertSame('deep', $previous->getPrevious()?->getMessage());
+        }
     }
 }

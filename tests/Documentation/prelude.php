@@ -13,7 +13,6 @@ declare(strict_types=1);
 use KaririCode\Contract\Processor\ConfigurableProcessor;
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
 
@@ -104,19 +103,6 @@ final class LengthValidator implements ConfigurableProcessor
         }
 
         return $input;
-    }
-}
-
-final class NestedPipelineProcessor implements Processor
-{
-    public function __construct(
-        private readonly Pipeline $pipeline,
-    ) {}
-
-    #[\Override]
-    public function process(mixed $input): mixed
-    {
-        return $this->pipeline->process($input);
     }
 }
 

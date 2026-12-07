@@ -2,12 +2,12 @@
 
 | Item | Value |
 |---|---|
-| Package | `kariricode/processor-pipeline` 3.0.0 (unreleased); 2.0.0 is the current release |
+| Package | `kariricode/processor-pipeline` 3.1.0 (unreleased); 3.0.0 is the current release |
 | Namespace | `KaririCode\ProcessorPipeline` |
-| Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only) |
+| Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only; the lock resolves 2.12.0) |
 | Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Spec 4.3.3 (`extra.kariricode`) |
 | Error codes | 8500–8599 |
-| Quality record | [QD-V433-COMPLIANCE](../quality/QD-V433-COMPLIANCE.md) — PENDING |
+| Quality record | [QD-V433-COMPLIANCE](../quality/QD-V433-COMPLIANCE.md) — PASS |
 
 ## 1. Scope
 
@@ -44,7 +44,7 @@ a `ProcessorBuilder` turns a declarative specification into an immutable
 
 | Type | Kind | Role |
 |---|---|---|
-| `Pipeline\Pipeline` | final readonly class | runs the stages in order; fails fast with `PipelineExecutionException` |
+| `Pipeline\Pipeline` | final readonly class, implements `Processor` and `Countable` | runs the stages in order; fails fast with `PipelineExecutionException`; as a `Processor` it can be a stage of another pipeline or a registered processor (ADR-004, Amendment) |
 | `ProcessorRegistry` | final class | prototypes by context and name; `get()` throws, `find()` returns null (§8.1) |
 | `ProcessorBuilder` | final readonly class | specification → pipeline; rejects malformed entries |
 | `Result\ProcessingResultCollection` | final class | mutable accumulator of errors, warnings and trace, one per execution |
@@ -156,7 +156,8 @@ rules of §17 and §18, the exception families and the code block.
 
 | Package | Relation |
 |---|---|
-| `kariricode/contract` | `Processor`, `ConfigurableProcessor` (2.8.6); resilience ports (2.10.0); exception families (2.11.0) |
+| `kariricode/contract` | `Processor` (consumed, and implemented by `Pipeline` since 3.1.0), `ConfigurableProcessor` (2.8.6); resilience ports (2.10.0); exception families (2.11.0) |
+| `kariricode/event-dispatcher` | its `ProcessorPipelineBridge` takes any `Processor`, so a `Pipeline` goes in directly from 3.1.0 |
 | `kariricode/circuit-breaker`, `kariricode/rate-limiter` | implement the ports the decorators use; no direct dependency |
 | `kariricode/observability` | its `TracingProcessor` and `MetricsProcessor` should implement `ProcessorDecorator`; that interface should move to the contract (QD §5) |
 | `kariricode/validator` | its `ProcessorBridge` does not implement `Processor` and changes the data shape, so it cannot be a stage (to be fixed there) |

@@ -16,6 +16,10 @@ processors; this package assembles and runs them.
   malformed entry instead of skipping it.
 - **Immutable pipelines.** `withProcessor()` returns a new pipeline, so one
   instance is safe to share across requests on long-running runtimes.
+- **A pipeline is a processor.** `Pipeline` implements the contract's
+  `Processor`, so a whole pipeline can be a stage of another, a registered
+  processor, or the processor of any consumer of the port, such as
+  kariricode/event-dispatcher's `ProcessorPipelineBridge`.
 - **Fails closed.** A failing stage stops the pipeline with a coded exception
   that never repeats the rejected value; collecting every error is an
   explicit opt-in.

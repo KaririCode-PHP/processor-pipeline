@@ -279,4 +279,15 @@ final class ProcessorBuilderTest extends TestCase
 
         $this->assertSame('x', $pipeline->process('  x  '));
     }
+
+    public function testARegisteredPipelineBuildsIntoAnotherAsOneStage(): void
+    {
+        $this->registry->register('sanitizer', 'upper', StubProcessor::uppercase());
+        $this->registry->register('sanitizer', 'normalize', new Pipeline([StubProcessor::trim(), StubProcessor::lowercase()]));
+
+        $pipeline = $this->builder->buildPipeline('sanitizer', ['normalize', 'upper']);
+
+        $this->assertCount(2, $pipeline);
+        $this->assertSame('ABC', $pipeline->process('  AbC '));
+    }
 }

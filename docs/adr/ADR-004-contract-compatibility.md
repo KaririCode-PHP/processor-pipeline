@@ -56,6 +56,19 @@ interface ImmutablePipeline extends Processor, \Countable
 }
 ```
 
+## Amendment (3.1.0, 2026-12-07)
+
+`Pipeline` implements `Processor`. Its `process(mixed): mixed` already had the
+port's shape and meaning, so this is the `Processor` half of the
+`ImmutablePipeline` proposed above, with no Liskov risk: a caller written
+against `Processor` gets exactly the documented behaviour. A pipeline can now
+be a stage of another pipeline (keeping its own observer; a failure inside it
+is chained under the outer stage), be registered in a `ProcessorRegistry`, or
+go wherever the port is expected, such as the `ProcessorPipelineBridge` of
+kariricode/event-dispatcher, which needed a five-line adapter before. The
+contract's `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry` stay
+unimplemented, for the reasons above.
+
 ## References
 
 - Packagist metadata, `repo.packagist.org/p2/kariricode/contract.json` (checked 2026-09-29)
