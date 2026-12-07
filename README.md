@@ -1,15 +1,40 @@
-# KaririCode ProcessorPipeline
+# KaririCode Processor Pipeline
 
-[![PHP 8.4+](https://img.shields.io/badge/php-8.4%2B-777bb4.svg)](https://www.php.net/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![ARFA 1.3 level 1](https://img.shields.io/badge/ARFA-1.3%20level%201-orange.svg)](docs/spec/SPEC-001-processor-pipeline.md)
-[![Spec 4.3.3](https://img.shields.io/badge/KaririCode%20Spec-4.3.3-blue.svg)](docs/quality/QD-V433-COMPLIANCE.md)
+[![CI](https://github.com/KaririCode-PHP/processor-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/processor-pipeline/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/processor-pipeline)](https://packagist.org/packages/kariricode/processor-pipeline)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+
+Immutable, observable processor pipelines with a fail-closed builder, per-stage metrics and resilience decorators.
 
 Ordered, immutable processing pipelines built from a declarative
 specification. Validator, sanitizer and transformer components register their
 processors; this package assembles and runs them.
 
-## Why
+## Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Specification format](#specification-format)
+- [Handling failures](#handling-failures)
+- [Metrics](#metrics)
+- [Resilience](#resilience)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Overview
 
 - **One specification format.** `['trim', 'email', 'length' => ['min' => 3]]`
   can come from code, attributes or configuration. The builder rejects every
@@ -26,17 +51,19 @@ processors; this package assembles and runs them.
 - **Resilience through the contract.** Circuit breaker, rate limit and retry
   are decorators over `kariricode/contract` ports, so any implementation fits.
 
+## Requirements
+
+Requires PHP 8.4 and `kariricode/contract` ^2.11. As of 2026-10-26,
+`kariricode/contract` 2.11.0 is not tagged, so the package installs once that
+tag exists (QD-V433 §5).
+
 ## Installation
 
 ```bash
 composer require kariricode/processor-pipeline
 ```
 
-Requires PHP 8.4 and `kariricode/contract` ^2.11. As of 2026-10-26,
-`kariricode/contract` 2.11.0 is not tagged, so the package installs once that
-tag exists (QD-V433 §5).
-
-## Quick Start
+## Usage
 
 ```php
 use KaririCode\Contract\Processor\Processor;
@@ -74,7 +101,7 @@ $pipeline = $builder->buildPipeline('sanitizer', ['trim'])
 assert($pipeline->process('  walmir@kariricode.org  ') === 'walmir@kariricode.org');
 ```
 
-## Specification Format
+## Specification format
 
 | Entry | Meaning |
 |---|---|
@@ -88,7 +115,7 @@ that is not configurable) fails the build with
 `InvalidProcessorConfigurationException`. The registered instance is never
 modified.
 
-## Handling Failures
+## Handling failures
 
 A failing stage stops the pipeline. The exception names the stage and keeps
 the cause in `getPrevious()`:
@@ -128,20 +155,6 @@ assert(array_keys($results->errors) === [EmailValidator::class]);
 ```
 
 Without `haltOnError: false`, the handler records the failure and rethrows it.
-
-## Error Codes
-
-Every exception implements one family of `kariricode/contract` 2.11.0, and
-its message starts with `[PP_<code>]`.
-
-| Code | Exception | Family | Cause |
-|---|---|---|---|
-| 8501 | `ProcessorNotFoundException` | `NotFound` | no processor under that name in the context |
-| 8510 | `InvalidProcessorConfigurationException` | `Configuration` | specification entry outside the grammar |
-| 8511 | `InvalidProcessorConfigurationException` | `Configuration` | option keyed by an integer |
-| 8512 | `InvalidProcessorConfigurationException` | `Configuration` | options for a processor that is not configurable |
-| 8520 | `PipelineExecutionException` | `Runtime` | a stage threw; the cause is `getPrevious()` |
-| 8530 | `RateLimitExceededException` | `Runtime` | the stage's rate limit was reached |
 
 ## Metrics
 
@@ -204,18 +217,6 @@ $pipeline = $pipeline->withProcessor($stage);
 The default retry wait blocks the process; on PHP-FPM keep attempts few and
 delays capped.
 
-## Ecosystem Position
-
-```
-kariricode/contract  (Processor, ConfigurableProcessor, resilience ports, exception families)
-        ▲
-        │ implements / consumes
-kariricode/processor-pipeline ◀── validator, sanitizer, transformer (register processors)
-        │ decorators over ports
-        ▼
-kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
-```
-
 ## Architecture
 
 | Path | Role |
@@ -232,24 +233,43 @@ kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 | `src/Attribute/Process.php` | specification carried by an attribute |
 | `src/Exception/*` | coded exceptions, one contract family each |
 
-## Quality
+## Ecosystem
 
-```bash
-composer check            # cs-check, phpstan, psalm, complexity, test, test-conformance, security
-composer infection        # mutation testing (MSI ≥ 80)
-composer sbom             # CycloneDX 1.5
+```
+kariricode/contract  (Processor, ConfigurableProcessor, resilience ports, exception families)
+        ▲
+        │ implements / consumes
+kariricode/processor-pipeline ◀── validator, sanitizer, transformer (register processors)
+        │ decorators over ports
+        ▼
+kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 ```
 
-Measured values and open items: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+## Errors
 
-## Documentation
+Every exception implements one family of `kariricode/contract` 2.11.0, and
+its message starts with `[PP_<code>]`.
 
-- [SPEC-001](docs/spec/SPEC-001-processor-pipeline.md): types, algorithms, error model, migration from 1.x
-- [ADR-001 … ADR-009](docs/adr/): design decisions
-- [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md)
+| Code | Exception | Family | Cause |
+|---|---|---|---|
+| 8501 | `ProcessorNotFoundException` | `NotFound` | no processor under that name in the context |
+| 8510 | `InvalidProcessorConfigurationException` | `Configuration` | specification entry outside the grammar |
+| 8511 | `InvalidProcessorConfigurationException` | `Configuration` | option keyed by an integer |
+| 8512 | `InvalidProcessorConfigurationException` | `Configuration` | options for a processor that is not configurable |
+| 8520 | `PipelineExecutionException` | `Runtime` | a stage threw; the cause is `getPrevious()` |
+| 8530 | `RateLimitExceededException` | `Runtime` | the stage's rate limit was reached |
 
-Class docblocks hold the detailed reference; their examples run in the test
-suite.
+## Conformance
+
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 2 |
+
+The ASVS 5.0 requirements, one by one, with the tests behind them:
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
+latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
 
 ## Development
 
@@ -273,7 +293,19 @@ composer infection        # mutation testing (MSI ≥ 80; needs pcov or Xdebug)
 composer sbom             # CycloneDX 1.5
 ```
 
----
+## Documentation
+
+- [SPEC-001](docs/spec/SPEC-001-processor-pipeline.md): types, algorithms, error model, migration from 1.x
+- [ADR-001 … ADR-009](docs/adr/): design decisions
+- [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md)
+
+Class docblocks hold the detailed reference; their examples run in the test
+suite.
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
 
 ## Contributing
 
@@ -288,12 +320,13 @@ composer check   # must pass before a pull request
 Pull requests target `main`. Report vulnerabilities privately, as
 [SECURITY.md](SECURITY.md) describes.
 
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/processor-pipeline/issues).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
----
-
-Part of the [KaririCode Framework](https://kariricode.org) ·
-[Packagist](https://packagist.org/packages/kariricode/processor-pipeline) ·
-[Issues](https://github.com/KaririCode-Framework/kariricode-processor-pipeline/issues)
+[MIT](LICENSE) © KaririCode Framework
