@@ -25,6 +25,7 @@ processors; this package assembles and runs them.
 - [Resilience](#resilience)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -255,6 +256,14 @@ kariricode/processor-pipeline ◀── validator, sanitizer, transformer (regis
         ▼
 kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 ```
+
+## Limits
+
+- A stage cannot be interrupted: `stage.timeout` is not implemented at ARFA level 1 ([SPEC-001](docs/spec/SPEC-001-processor-pipeline.md), [ADR-008](docs/adr/ADR-008-resilience-decorators-over-contract-ports.md)).
+- An observer that throws aborts the run: the pipeline does not swallow observer errors ([ADR-006](docs/adr/ADR-006-observability-model.md)).
+- Consumers depend on the concrete `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry`; the contract's interfaces of those names are not implemented ([ADR-004](docs/adr/ADR-004-contract-compatibility.md)).
+- A specification array is checked at build time, at runtime; static analysis cannot validate it ([ADR-003](docs/adr/ADR-003-processor-specification-format.md)).
+- An unconfigured entry uses the registered instance itself, so a stateful processor is shared between pipelines; a configured entry gets a clone ([ADR-005](docs/adr/ADR-005-configuration-isolation.md)).
 
 ## Errors
 
