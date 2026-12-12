@@ -66,6 +66,9 @@ composer require kariricode/processor-pipeline
 ## Usage
 
 ```php
+namespace App;
+
+use InvalidArgumentException;
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
@@ -123,6 +126,10 @@ the cause in `getPrevious()`:
 ```php
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 
+// $builder is the one from Usage: a sanitizer stage, then a validator stage
+$pipeline = $builder->buildPipeline('sanitizer', ['trim'])
+    ->withPipeline($builder->buildPipeline('validator', ['email']));
+
 try {
     $pipeline->process('  not-an-email ');
 } catch (PipelineExecutionException $e) {
@@ -179,6 +186,9 @@ final class StageTimer implements PipelineObserver
         $this->lines[] = sprintf('%d %s failed (%s)', $stageIndex, $processorClass, $cause::class);
     }
 }
+
+$pipeline = $builder->buildPipeline('sanitizer', ['trim'])
+    ->withPipeline($builder->buildPipeline('validator', ['email']));
 
 $timer = new StageTimer();
 $pipeline->withObserver($timer)->process(' walmir@kariricode.org ');
