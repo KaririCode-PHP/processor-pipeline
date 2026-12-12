@@ -65,6 +65,8 @@ use KaririCode\Contract\Processor\Processor;
  *
  * @see \KaririCode\ProcessorPipeline\Handler\ProcessorHandler Reference decorator
  * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline        Stage attribution
+ *
+ * @api
  */
 interface ProcessorDecorator extends Processor
 {

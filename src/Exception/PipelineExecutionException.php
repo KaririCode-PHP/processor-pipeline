@@ -25,6 +25,8 @@ use KaririCode\Contract\Exception\Runtime;
  *     assert($e->getPrevious()?->getMessage() === 'Invalid email.');
  * }
  * ```
+ *
+ * @api
  */
 final class PipelineExecutionException extends ProcessorPipelineException implements Runtime
 {

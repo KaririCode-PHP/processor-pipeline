@@ -31,6 +31,8 @@ use KaririCode\ProcessorPipeline\Handler\StageName;
  * ```
  *
  * @see \KaririCode\Contract\Resilience\RateLimiter kariricode/contract 2.10.0 (ADR-004)
+ *
+ * @api
  */
 final readonly class RateLimitedProcessor implements ProcessorDecorator
 {

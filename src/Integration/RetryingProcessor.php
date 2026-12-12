@@ -51,6 +51,8 @@ use KaririCode\ProcessorPipeline\Handler\ProcessorDecorator;
  * @see \KaririCode\Contract\Resilience\RetryPolicy kariricode/contract 2.10.0 (ADR-004)
  * @see https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
  * @see https://resilience4j.readme.io/docs/retry
+ *
+ * @api
  */
 final readonly class RetryingProcessor implements ProcessorDecorator
 {

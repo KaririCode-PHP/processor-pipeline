@@ -23,6 +23,8 @@ use KaririCode\Contract\Exception\Configuration;
  *     assert($e->context['valueType'] === 'string');
  * }
  * ```
+ *
+ * @api
  */
 final class InvalidProcessorConfigurationException extends ProcessorPipelineException implements Configuration
 {

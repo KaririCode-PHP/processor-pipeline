@@ -616,6 +616,8 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline      Execution engine
  * @see \KaririCode\Contract\Processor\Processor             Processor contract
  * @see \KaririCode\Contract\Processor\ConfigurableProcessor Configurable contract
+ *
+ * @api
  */
 final class ProcessorRegistry implements \Countable
 {

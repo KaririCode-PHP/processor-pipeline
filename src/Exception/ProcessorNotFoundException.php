@@ -21,6 +21,8 @@ use KaririCode\Contract\Exception\NotFound;
  *     assert($e->context === ['processor' => 'emial', 'context' => 'validator']);
  * }
  * ```
+ *
+ * @api
  */
 final class ProcessorNotFoundException extends ProcessorPipelineException implements NotFound
 {

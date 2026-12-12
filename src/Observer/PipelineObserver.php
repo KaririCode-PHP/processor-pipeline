@@ -66,6 +66,8 @@ namespace KaririCode\ProcessorPipeline\Observer;
  * @since     3.0.0
  *
  * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline::withObserver()
+ *
+ * @api
  */
 interface PipelineObserver
 {

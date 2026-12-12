@@ -35,6 +35,8 @@ use KaririCode\ProcessorPipeline\Result\ProcessingResultCollection;
  *
  * @see \KaririCode\ProcessorPipeline\Result\ProcessingResultCollection
  * @see \KaririCode\ProcessorPipeline\Handler\StageName Identity recorded in the trace and errors
+ *
+ * @api
  */
 final readonly class ProcessorHandler implements ProcessorDecorator
 {

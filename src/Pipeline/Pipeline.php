@@ -716,6 +716,8 @@ use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
  * @see \KaririCode\ProcessorPipeline\ProcessorBuilder           Construction
  * @see \KaririCode\ProcessorPipeline\ProcessorRegistry          Registration
  * @see \KaririCode\ProcessorPipeline\Observer\PipelineObserver  Stage metrics
+ *
+ * @api
  */
 final readonly class Pipeline implements \Countable, Processor
 {

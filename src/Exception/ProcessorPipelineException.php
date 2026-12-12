@@ -31,6 +31,8 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * ```
  *
  * @see \KaririCode\Contract\Exception\ExceptionInterface
+ *
+ * @api
  */
 abstract class ProcessorPipelineException extends \RuntimeException implements ExceptionInterface
 {

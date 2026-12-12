@@ -51,6 +51,8 @@ use Attribute;
  * ```
  *
  * @since     2.0.0
+ *
+ * @api
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 final readonly class Process

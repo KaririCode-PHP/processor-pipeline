@@ -22,6 +22,8 @@ use KaririCode\Contract\Resilience\CallNotPermittedException;
  *     $response = $response->withStatus(503)->withHeader('Retry-After', (string) $e->getPrevious()->retryAfterSeconds);
  * }
  * ```
+ *
+ * @api
  */
 final class RateLimitExceededException extends ProcessorPipelineException implements CallNotPermittedException
 {
