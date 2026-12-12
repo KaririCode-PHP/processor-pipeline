@@ -32,6 +32,8 @@ use KaririCode\ProcessorPipeline\Handler\ProcessorDecorator;
  *
  * @see \KaririCode\Contract\Resilience\ManualCircuitBreaker kariricode/contract 2.10.0 (ADR-004)
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
+ *
+ * @api
  */
 final readonly class CircuitBreakerProcessor implements ProcessorDecorator
 {

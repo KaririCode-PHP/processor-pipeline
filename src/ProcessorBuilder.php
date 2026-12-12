@@ -712,6 +712,8 @@ use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
  * @see \KaririCode\ProcessorPipeline\ProcessorRegistry      Processor source
  * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline      Built product
  * @see \KaririCode\Contract\Processor\ConfigurableProcessor Configuration
+ *
+ * @api
  */
 final readonly class ProcessorBuilder
 {

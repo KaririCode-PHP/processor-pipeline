@@ -680,6 +680,8 @@ namespace KaririCode\ProcessorPipeline\Result;
  *
  * @see \KaririCode\ProcessorPipeline\Handler\ProcessorHandler Records errors and trace
  * @see \KaririCode\ProcessorPipeline\Handler\StageName        Identity resolution
+ *
+ * @api
  */
 final class ProcessingResultCollection
 {
