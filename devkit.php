@@ -6,6 +6,7 @@ declare(strict_types=1);
 // with the configs committed at the root (ADR-009). Exact versions keep a
 // gate result reproducible from the commit that produced it (§32).
 return [
+    'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [
         'phpunit' => '11.5.56',
