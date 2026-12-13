@@ -54,6 +54,7 @@
             "kcode complexity src tools/complexity-baseline.json",
             "kcode run phpstan analyse -c phpstan-complexity.neon --no-progress --memory-limit=1G"
         ],
+        "perf-audit": "kcode perf:audit",
         "infection": "kcode run infection --threads=max --show-mutations",
         "security": [
             "@composer validate --strict",
