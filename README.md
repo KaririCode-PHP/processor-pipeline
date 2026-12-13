@@ -23,9 +23,9 @@ processors; this package assembles and runs them.
 - [Handling failures](#handling-failures)
 - [Metrics](#metrics)
 - [Resilience](#resilience)
+- [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
-- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -229,6 +229,14 @@ $pipeline = $pipeline->withProcessor($stage);
 The default retry wait blocks the process; on PHP-FPM keep attempts few and
 delays capped.
 
+## Limits
+
+- A stage cannot be interrupted: `stage.timeout` is not implemented at ARFA level 1 ([SPEC-001](docs/spec/SPEC-001-processor-pipeline.md), [ADR-008](docs/adr/ADR-008-resilience-decorators-over-contract-ports.md)).
+- An observer that throws aborts the run: the pipeline does not swallow observer errors ([ADR-006](docs/adr/ADR-006-observability-model.md)).
+- Consumers depend on the concrete `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry`; the contract's interfaces of those names are not implemented ([ADR-004](docs/adr/ADR-004-contract-compatibility.md)).
+- A specification array is checked at build time, at runtime; static analysis cannot validate it ([ADR-003](docs/adr/ADR-003-processor-specification-format.md)).
+- An unconfigured entry uses the registered instance itself, so a stateful processor is shared between pipelines; a configured entry gets a clone ([ADR-005](docs/adr/ADR-005-configuration-isolation.md)).
+
 ## Architecture
 
 | Path | Role |
@@ -257,14 +265,6 @@ kariricode/processor-pipeline ◀── validator, sanitizer, transformer (regis
 kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 ```
 
-## Limits
-
-- A stage cannot be interrupted: `stage.timeout` is not implemented at ARFA level 1 ([SPEC-001](docs/spec/SPEC-001-processor-pipeline.md), [ADR-008](docs/adr/ADR-008-resilience-decorators-over-contract-ports.md)).
-- An observer that throws aborts the run: the pipeline does not swallow observer errors ([ADR-006](docs/adr/ADR-006-observability-model.md)).
-- Consumers depend on the concrete `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry`; the contract's interfaces of those names are not implemented ([ADR-004](docs/adr/ADR-004-contract-compatibility.md)).
-- A specification array is checked at build time, at runtime; static analysis cannot validate it ([ADR-003](docs/adr/ADR-003-processor-specification-format.md)).
-- An unconfigured entry uses the registered instance itself, so a stateful processor is shared between pipelines; a configured entry gets a clone ([ADR-005](docs/adr/ADR-005-configuration-isolation.md)).
-
 ## Errors
 
 Every exception implements one family of `kariricode/contract` 2.11.0, and
@@ -285,13 +285,12 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
