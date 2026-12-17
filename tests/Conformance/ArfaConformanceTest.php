@@ -11,6 +11,7 @@ use KaririCode\Contract\Exception\Protocol;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Validation;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,8 @@ final class ArfaConformanceTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('types')]
-    public function testFileFollowsTheSpecification(string $path, string $class): void
+    #[Test]
+    public function fileFollowsTheSpecification(string $path, string $class): void
     {
         $source = (string) file_get_contents($path);
         $type = new \ReflectionClass($class);
@@ -87,7 +89,9 @@ final class ArfaConformanceTest extends TestCase
 
         if ($type->isSubclassOf(\Throwable::class) && !$type->isAbstract()) {
             $families = array_values(array_intersect(self::FAMILIES, $type->getInterfaceNames()));
-            $this->assertCount(1, $families, 'contract 2.11.0: exactly one exception family');
+            // Specification 4.8.1 §8.4: the family of who can fix it; a family that 4.1.0 corrected stays beside it until 5.0.0 (ADR-010).
+            $expected = $type->getName() === \KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException::class ? 2 : 1;
+            $this->assertCount($expected, $families, 'Specification 4.8.1 §8.4: one family, and the 4.0 family until 5.0.0');
             foreach ($type->getReflectionConstants() as $constant) {
                 $value = $constant->getValue();
                 $this->assertIsInt($value);

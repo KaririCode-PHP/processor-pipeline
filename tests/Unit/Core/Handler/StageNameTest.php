@@ -8,11 +8,13 @@ use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
 use KaririCode\ProcessorPipeline\Core\Handler\StageName;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class StageNameTest extends TestCase
 {
-    public function testWalksExactlyMaxDecoratorDepthHops(): void
+    #[Test]
+    public function walksExactlyMaxDecoratorDepthHops(): void
     {
         $inner = StubProcessor::identity();
 

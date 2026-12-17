@@ -20,13 +20,15 @@ use KaririCode\ProcessorPipeline\Tests\Support\Resilience\FakeRetryPolicy;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ResilienceDecoratorsTest extends TestCase
 {
     // ── Circuit breaker ──────────────────────────────────────────────
 
-    public function testAdmittedSuccessIsRecorded(): void
+    #[Test]
+    public function admittedSuccessIsRecorded(): void
     {
         $breaker = new FakeCircuitBreaker();
         $stage = new CircuitBreakerProcessor(StubProcessor::uppercase(), $breaker);
@@ -35,7 +37,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $this->assertSame(['acquire', 'success'], $breaker->log);
     }
 
-    public function testAdmittedFailureIsRecordedWithItsErrorAndRethrown(): void
+    #[Test]
+    public function admittedFailureIsRecordedWithItsErrorAndRethrown(): void
     {
         $breaker = new FakeCircuitBreaker();
         $error = new \RuntimeException('backend down');
@@ -51,7 +54,8 @@ final class ResilienceDecoratorsTest extends TestCase
     }
 
     #[Group('fail-closed')]
-    public function testRejectedCallNeverRunsTheProcessor(): void
+    #[Test]
+    public function rejectedCallNeverRunsTheProcessor(): void
     {
         $inner = new CountingProcessor();
         $stage = new CircuitBreakerProcessor($inner, new FakeCircuitBreaker(admits: false, retryAfterSeconds: 30));
@@ -67,7 +71,8 @@ final class ResilienceDecoratorsTest extends TestCase
 
     // ── Rate limiter ─────────────────────────────────────────────────
 
-    public function testAllowedCallRunsAndConsumesUnderTheGivenKeyAndCost(): void
+    #[Test]
+    public function allowedCallRunsAndConsumesUnderTheGivenKeyAndCost(): void
     {
         $limiter = new FakeRateLimiter(limit: 5);
         $stage = new RateLimitedProcessor(StubProcessor::uppercase(), $limiter, key: 'api:crm', cost: 2);
@@ -76,7 +81,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $this->assertSame([['api:crm', 2]], $limiter->attempts);
     }
 
-    public function testKeyDefaultsToTheStageName(): void
+    #[Test]
+    public function keyDefaultsToTheStageName(): void
     {
         $limiter = new FakeRateLimiter(limit: 5);
         $inner = StubProcessor::uppercase();
@@ -87,7 +93,8 @@ final class ResilienceDecoratorsTest extends TestCase
     }
 
     #[Group('fail-closed')]
-    public function testDenialThrowsWithTheWaitAndNeverRunsTheProcessor(): void
+    #[Test]
+    public function denialThrowsWithTheWaitAndNeverRunsTheProcessor(): void
     {
         $inner = new CountingProcessor();
         $stage = new RateLimitedProcessor($inner, new FakeRateLimiter(limit: 1, retryAfter: 7), key: '203.0.113.9');
@@ -109,7 +116,8 @@ final class ResilienceDecoratorsTest extends TestCase
 
     // ── Retry ────────────────────────────────────────────────────────
 
-    public function testRetriesUntilSuccessAndWaitsAsThePolicySays(): void
+    #[Test]
+    public function retriesUntilSuccessAndWaitsAsThePolicySays(): void
     {
         $inner = new FlakyProcessor(failures: 2);
         $policy = new FakeRetryPolicy(maxAttempts: 3, delay: 10);
@@ -124,7 +132,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $this->assertSame(3, $inner->calls);
     }
 
-    public function testStopsWhenThePolicyDeclinesAndRethrowsTheLastError(): void
+    #[Test]
+    public function stopsWhenThePolicyDeclinesAndRethrowsTheLastError(): void
     {
         $inner = new FlakyProcessor(failures: 5);
         $waits = [];
@@ -142,7 +151,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $this->assertCount(1, $waits);
     }
 
-    public function testNonRetryableErrorsAreRethrownAtOnce(): void
+    #[Test]
+    public function nonRetryableErrorsAreRethrownAtOnce(): void
     {
         $inner = new StubFailingProcessor(new \LogicException('bug'));
         $policy = new FakeRetryPolicy();
@@ -156,7 +166,8 @@ final class ResilienceDecoratorsTest extends TestCase
         }
     }
 
-    public function testRetryHonoursTheBreakerRejection(): void
+    #[Test]
+    public function retryHonoursTheBreakerRejection(): void
     {
         $policy = new FakeRetryPolicy(maxAttempts: 2);
         $stage = new RetryingProcessor(
@@ -169,7 +180,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $stage->process('x');
     }
 
-    public function testDefaultWaitSleepsForTheDelay(): void
+    #[Test]
+    public function defaultWaitSleepsForTheDelay(): void
     {
         $stage = new RetryingProcessor(new FlakyProcessor(failures: 1), new FakeRetryPolicy(maxAttempts: 2, delay: 2));
         $started = hrtime(true);
@@ -178,7 +190,8 @@ final class ResilienceDecoratorsTest extends TestCase
         $this->assertGreaterThanOrEqual(2_000_000, hrtime(true) - $started);
     }
 
-    public function testNegativeAndZeroDelaysWaitZero(): void
+    #[Test]
+    public function negativeAndZeroDelaysWaitZero(): void
     {
         $policy = new class implements \KaririCode\Contract\Resilience\RetryPolicy {
             public function shouldRetry(\Throwable $error, int $attempt): bool
@@ -202,7 +215,8 @@ final class ResilienceDecoratorsTest extends TestCase
 
     // ── All three ────────────────────────────────────────────────────
 
-    public function testDecoratorsExposeTheirInnerProcessorForStageNaming(): void
+    #[Test]
+    public function decoratorsExposeTheirInnerProcessorForStageNaming(): void
     {
         $inner = StubProcessor::uppercase();
         $composed = new RetryingProcessor(

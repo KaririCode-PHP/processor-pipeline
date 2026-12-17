@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\ProcessorPipeline\Tests\Documentation;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,13 +66,15 @@ final class DocblockExamplesTest extends TestCase
         }
     }
 
-    public function testExamplesAreDiscovered(): void
+    #[Test]
+    public function examplesAreDiscovered(): void
     {
         $this->assertGreaterThanOrEqual(40, iterator_count(self::examples()));
     }
 
     #[DataProvider('examples')]
-    public function testExampleLintsAndRuns(string $code, bool $runnable): void
+    #[Test]
+    public function exampleLintsAndRuns(string $code, bool $runnable): void
     {
         $root = \dirname(__DIR__, 2);
         $script = tempnam(sys_get_temp_dir(), 'docex');

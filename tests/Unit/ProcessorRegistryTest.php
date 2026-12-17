@@ -7,6 +7,7 @@ namespace KaririCode\ProcessorPipeline\Tests\Unit;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorRegistryTest extends TestCase
@@ -20,7 +21,8 @@ final class ProcessorRegistryTest extends TestCase
 
     // ── Registration ────────────────────────────────────────────────
 
-    public function testRegisterStoresProcessorInContext(): void
+    #[Test]
+    public function registerStoresProcessorInContext(): void
     {
         $processor = StubProcessor::trim();
         $this->registry->register('sanitizer', 'trim', $processor);
@@ -29,14 +31,16 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame($processor, $this->registry->get('sanitizer', 'trim'));
     }
 
-    public function testRegisterReturnsSelfForFluentApi(): void
+    #[Test]
+    public function registerReturnsSelfForFluentApi(): void
     {
         $result = $this->registry->register('ctx', 'name', StubProcessor::identity());
 
         $this->assertSame($this->registry, $result);
     }
 
-    public function testFluentChainRegistersMultipleProcessors(): void
+    #[Test]
+    public function fluentChainRegistersMultipleProcessors(): void
     {
         $this->registry
             ->register('validator', 'required', StubProcessor::identity())
@@ -46,7 +50,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame(3, $this->registry->count());
     }
 
-    public function testRegisterOverwritesExistingProcessor(): void
+    #[Test]
+    public function registerOverwritesExistingProcessor(): void
     {
         $first = StubProcessor::trim();
         $second = StubProcessor::uppercase();
@@ -58,7 +63,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame(1, $this->registry->count());
     }
 
-    public function testSameNameInDifferentContextsDoesNotCollide(): void
+    #[Test]
+    public function sameNameInDifferentContextsDoesNotCollide(): void
     {
         $validatorTrim = StubProcessor::identity();
         $sanitizerTrim = StubProcessor::trim();
@@ -74,7 +80,8 @@ final class ProcessorRegistryTest extends TestCase
         );
     }
 
-    public function testNamedArgumentsMatchV1AndTheContract(): void
+    #[Test]
+    public function namedArgumentsMatchV1AndTheContract(): void
     {
         $processor = StubProcessor::trim();
 
@@ -88,7 +95,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertTrue($this->registry->remove(context: 'sanitizer', name: 'trim'));
     }
 
-    public function testNumericNamesStayStringsInIntrospection(): void
+    #[Test]
+    public function numericNamesStayStringsInIntrospection(): void
     {
         // PHP casts numeric-string array keys to int; the registry must not leak that.
         $this->registry->register('123', '0', StubProcessor::identity());
@@ -106,7 +114,8 @@ final class ProcessorRegistryTest extends TestCase
 
     // ── Retrieval ───────────────────────────────────────────────────
 
-    public function testFindReturnsProcessorWhenPresent(): void
+    #[Test]
+    public function findReturnsProcessorWhenPresent(): void
     {
         $processor = StubProcessor::trim();
         $this->registry->register('ctx', 'trim', $processor);
@@ -114,19 +123,22 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame($processor, $this->registry->find('ctx', 'trim'));
     }
 
-    public function testFindReturnsNullWhenProcessorMissing(): void
+    #[Test]
+    public function findReturnsNullWhenProcessorMissing(): void
     {
         $this->registry->register('ctx', 'other', StubProcessor::identity());
 
         $this->assertNull($this->registry->find('ctx', 'missing'));
     }
 
-    public function testFindReturnsNullWhenContextMissing(): void
+    #[Test]
+    public function findReturnsNullWhenContextMissing(): void
     {
         $this->assertNull($this->registry->find('nonexistent', 'proc'));
     }
 
-    public function testGetThrowsWhenProcessorNotFound(): void
+    #[Test]
+    public function getThrowsWhenProcessorNotFound(): void
     {
         $this->expectException(ProcessorNotFoundException::class);
         $this->expectExceptionCode(ProcessorNotFoundException::NOT_REGISTERED);
@@ -134,24 +146,28 @@ final class ProcessorRegistryTest extends TestCase
         $this->registry->get('validator', 'missing');
     }
 
-    public function testGetThrowsWhenContextNotFound(): void
+    #[Test]
+    public function getThrowsWhenContextNotFound(): void
     {
         $this->expectException(ProcessorNotFoundException::class);
 
         $this->registry->get('nonexistent', 'anything');
     }
 
-    public function testHasReturnsFalseForMissingProcessor(): void
+    #[Test]
+    public function hasReturnsFalseForMissingProcessor(): void
     {
         $this->assertFalse($this->registry->has('ctx', 'nope'));
     }
 
-    public function testHasReturnsFalseForMissingContext(): void
+    #[Test]
+    public function hasReturnsFalseForMissingContext(): void
     {
         $this->assertFalse($this->registry->has('nonexistent', 'proc'));
     }
 
-    public function testGetByContextReturnsAllProcessors(): void
+    #[Test]
+    public function getByContextReturnsAllProcessors(): void
     {
         $p1 = StubProcessor::trim();
         $p2 = StubProcessor::uppercase();
@@ -166,14 +182,16 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame($p2, $result['upper']);
     }
 
-    public function testGetByContextReturnsEmptyForUnknownContext(): void
+    #[Test]
+    public function getByContextReturnsEmptyForUnknownContext(): void
     {
         $this->assertSame([], $this->registry->getByContext('unknown'));
     }
 
     // ── Introspection ───────────────────────────────────────────────
 
-    public function testGetContextNamesReturnsRegisteredContexts(): void
+    #[Test]
+    public function getContextNamesReturnsRegisteredContexts(): void
     {
         $this->registry->register('validator', 'required', StubProcessor::identity());
         $this->registry->register('sanitizer', 'trim', StubProcessor::trim());
@@ -185,12 +203,14 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertCount(2, $names);
     }
 
-    public function testGetContextNamesReturnsEmptyWhenEmpty(): void
+    #[Test]
+    public function getContextNamesReturnsEmptyWhenEmpty(): void
     {
         $this->assertSame([], $this->registry->getContextNames());
     }
 
-    public function testGetProcessorNamesReturnsNamesInContext(): void
+    #[Test]
+    public function getProcessorNamesReturnsNamesInContext(): void
     {
         $this->registry->register('ctx', 'alpha', StubProcessor::identity());
         $this->registry->register('ctx', 'beta', StubProcessor::identity());
@@ -201,17 +221,20 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertContains('beta', $names);
     }
 
-    public function testGetProcessorNamesReturnsEmptyForUnknownContext(): void
+    #[Test]
+    public function getProcessorNamesReturnsEmptyForUnknownContext(): void
     {
         $this->assertSame([], $this->registry->getProcessorNames('unknown'));
     }
 
-    public function testCountReturnsZeroWhenEmpty(): void
+    #[Test]
+    public function countReturnsZeroWhenEmpty(): void
     {
         $this->assertSame(0, $this->registry->count());
     }
 
-    public function testCountReturnsTotalAcrossContexts(): void
+    #[Test]
+    public function countReturnsTotalAcrossContexts(): void
     {
         $this->registry->register('a', 'p1', StubProcessor::identity());
         $this->registry->register('a', 'p2', StubProcessor::identity());
@@ -220,7 +243,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame(3, $this->registry->count());
     }
 
-    public function testRegistryIsCountableViaCountFunction(): void
+    #[Test]
+    public function registryIsCountableViaCountFunction(): void
     {
         $this->registry->register('a', 'p1', StubProcessor::identity());
         $this->registry->register('b', 'p2', StubProcessor::identity());
@@ -231,7 +255,8 @@ final class ProcessorRegistryTest extends TestCase
 
     // ── Property Hooks (PHP 8.4) ────────────────────────────────────
 
-    public function testContextNamesHookReturnsRegisteredContexts(): void
+    #[Test]
+    public function contextNamesHookReturnsRegisteredContexts(): void
     {
         $this->registry->register('validator', 'req', StubProcessor::identity());
         $this->registry->register('sanitizer', 'trim', StubProcessor::trim());
@@ -240,7 +265,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertContains('sanitizer', $this->registry->contextNames);
     }
 
-    public function testTotalCountHookMatchesMethodCount(): void
+    #[Test]
+    public function totalCountHookMatchesMethodCount(): void
     {
         $this->registry->register('a', 'x', StubProcessor::identity());
         $this->registry->register('b', 'y', StubProcessor::identity());
@@ -249,12 +275,14 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame(2, $this->registry->totalCount);
     }
 
-    public function testIsEmptyHookReturnsTrueWhenEmpty(): void
+    #[Test]
+    public function isEmptyHookReturnsTrueWhenEmpty(): void
     {
         $this->assertTrue($this->registry->isEmpty);
     }
 
-    public function testIsEmptyHookReturnsFalseWhenPopulated(): void
+    #[Test]
+    public function isEmptyHookReturnsFalseWhenPopulated(): void
     {
         $this->registry->register('ctx', 'proc', StubProcessor::identity());
 
@@ -263,7 +291,8 @@ final class ProcessorRegistryTest extends TestCase
 
     // ── Mutation ────────────────────────────────────────────────────
 
-    public function testRemoveDeletesExistingProcessor(): void
+    #[Test]
+    public function removeDeletesExistingProcessor(): void
     {
         $this->registry->register('ctx', 'proc', StubProcessor::identity());
 
@@ -271,12 +300,14 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertFalse($this->registry->has('ctx', 'proc'));
     }
 
-    public function testRemoveReturnsFalseForMissingProcessor(): void
+    #[Test]
+    public function removeReturnsFalseForMissingProcessor(): void
     {
         $this->assertFalse($this->registry->remove('ctx', 'missing'));
     }
 
-    public function testRemoveCleansUpEmptyContext(): void
+    #[Test]
+    public function removeCleansUpEmptyContext(): void
     {
         $this->registry->register('ctx', 'only', StubProcessor::identity());
         $this->registry->remove('ctx', 'only');
@@ -284,7 +315,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame([], $this->registry->getContextNames());
     }
 
-    public function testRemovePreservesOtherProcessorsInContext(): void
+    #[Test]
+    public function removePreservesOtherProcessorsInContext(): void
     {
         $this->registry->register('ctx', 'keep', StubProcessor::identity());
         $this->registry->register('ctx', 'drop', StubProcessor::identity());
@@ -295,7 +327,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertFalse($this->registry->has('ctx', 'drop'));
     }
 
-    public function testClearRemovesEverything(): void
+    #[Test]
+    public function clearRemovesEverything(): void
     {
         $this->registry->register('a', 'p1', StubProcessor::identity());
         $this->registry->register('b', 'p2', StubProcessor::identity());

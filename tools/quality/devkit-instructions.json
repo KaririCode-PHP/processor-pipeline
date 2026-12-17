@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "pipeline-build/jit": {
+            "instructions": 2070807,
+            "ratio": null
+        },
+        "pipeline-build/opcache": {
+            "instructions": 3363692,
+            "ratio": null
+        },
+        "pipeline-process/jit": {
+            "instructions": 3650440,
+            "ratio": null
+        },
+        "pipeline-process/opcache": {
+            "instructions": 5357096,
+            "ratio": null
+        }
+    }
+}

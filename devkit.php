@@ -6,6 +6,18 @@ declare(strict_types=1);
 // with the configs committed at the root (ADR-009). Exact versions keep a
 // gate result reproducible from the commit that produced it (§32).
 return [
+    // Specification 4.8.1 §13.4 (E-078): validation runs this package on the
+    // request path, so instruction lanes keep the speed of its hot operations;
+    // kcode perf:cachegrind gates them against the baseline (ADR-010).
+    'performance' => [
+        'benchmarks' => [
+            'pipeline-process' => ['script' => 'tools/quality/lane-process.php'],
+            'pipeline-build' => ['script' => 'tools/quality/lane-build.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [

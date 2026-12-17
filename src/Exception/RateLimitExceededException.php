@@ -29,21 +29,22 @@ final class RateLimitExceededException extends ProcessorPipelineException implem
 {
     public const int LIMIT_REACHED = 8530;
 
-    /**
-     * Whole seconds until the limiter admits the call again.
-     *
-     * @psalm-suppress PropertyNotSetInConstructor Virtual property computed by its get hook; Psalm 6 does not model PHP 8.4 hooks.
-     */
-    public ?int $retryAfterSeconds {
-        get => \is_int($this->context['retryAfterSeconds'] ?? null) ? $this->context['retryAfterSeconds'] : null;
-    }
+    /** Whole seconds until the limiter admits the call again. */
+    public private(set) ?int $retryAfterSeconds = null;
+
+    /** The class of the rate-limited stage's processor. */
+    public private(set) string $processorName = '';
 
     public static function forStage(string $stageName, int $retryAfterSeconds): self
     {
-        return new self(
+        $denied = new self(
             code: self::LIMIT_REACHED,
             text: \sprintf('The rate limit of stage %s was reached.', $stageName),
             context: ['processor' => $stageName, 'retryAfterSeconds' => $retryAfterSeconds],
         );
+        $denied->processorName = $stageName;
+        $denied->retryAfterSeconds = $retryAfterSeconds;
+
+        return $denied;
     }
 }

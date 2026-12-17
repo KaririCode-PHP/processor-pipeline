@@ -3,6 +3,55 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [4.1.0] - 2026-12-17
+
+The package declares KaririCode Specification 4.8.1. Its failures keep their
+data typed and take the family of who can fix them, its analyser overrides
+name the limitation they work around, and two instruction lanes keep the
+speed of the request path ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
+
+### Added
+
+- Typed data on every failure: `ProcessorNotFoundException::$processorName`
+  and `$contextName`; `InvalidProcessorConfigurationException::$specificationKey`,
+  `$valueType`, `$processorName` and `$optionKey`;
+  `PipelineExecutionException::$processorName` and `$stageIndex`;
+  `RateLimitExceededException::$processorName`.
+- Instruction lanes `pipeline-process` and `pipeline-build`, counted with
+  OPcache with and without the JIT, their baseline in
+  `tools/quality/devkit-instructions.json` and `composer perf-cachegrind`
+  (§13.4, E-078). On the same lanes 4.1.0 counts the instructions of 4.0.0.
+- `tests/Conformance/ExceptionShapeTest.php` (§8.4 and the names of §18,
+  with what 5.0.0 completes listed) and `TestNamesTest.php` (§19.8);
+  ADR-010; QD-V480.
+
+### Changed
+
+- `ProcessorNotFoundException` implements `Configuration`: the application's
+  code or specification names the processor, and only a change of that setup
+  fixes it (Specification 4.8.1 §8.4, E-076). It keeps `NotFound` until 5.0.0;
+  `Category::of()` reads `Configuration` first, so an edge answers it as a
+  fault of the server.
+- `RateLimitExceededException::$retryAfterSeconds` is a stored property set
+  by `forStage()`, no longer a hook over `$context`; its value is the same.
+- Each `@psalm-suppress MixedAssignment` names the limitation it works
+  around (E-077); the suppression on `$retryAfterSeconds` is gone.
+- The 177 tests carry `#[Test]` and are named by behaviour, without the
+  `test` prefix (§19.8).
+- `extra.kariricode.spec` is 4.8.1; the README carries the Spec badge; CI
+  and the release workflow install the kcode 1.9.0 PHAR pinned by its
+  SHA-256.
+
+### Deprecated
+
+- `ProcessorPipelineException::$context`, removed in 5.0.0: read the typed
+  properties.
+- The constructor of `ProcessorPipelineException`, replaced in 5.0.0 by a
+  private constructor in each final exception that fixes its code; 5.0.0
+  also gives each rule of 8510–8512 a class of its own. **Upgrade note:**
+  build failures through their named constructors, and catch
+  `Configuration` where you caught `NotFound` for a missing processor.
+
 ## [4.0.0] - 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

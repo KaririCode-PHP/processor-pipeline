@@ -11,13 +11,15 @@ use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PipelineTest extends TestCase
 {
     // ── Construction ────────────────────────────────────────────────
 
-    public function testEmptyPipelineIsValid(): void
+    #[Test]
+    public function emptyPipelineIsValid(): void
     {
         $pipeline = new Pipeline();
 
@@ -26,7 +28,8 @@ final class PipelineTest extends TestCase
         $this->assertSame([], $pipeline->getProcessors());
     }
 
-    public function testConstructWithProcessors(): void
+    #[Test]
+    public function constructWithProcessors(): void
     {
         $p1 = StubProcessor::trim();
         $p2 = StubProcessor::uppercase();
@@ -37,7 +40,8 @@ final class PipelineTest extends TestCase
         $this->assertFalse($pipeline->isEmpty());
     }
 
-    public function testConstructNormalizesArrayKeys(): void
+    #[Test]
+    public function constructNormalizesArrayKeys(): void
     {
         // Associative array keys should be normalized to sequential list
         $p1 = StubProcessor::trim();
@@ -52,7 +56,8 @@ final class PipelineTest extends TestCase
 
     // ── Execution ───────────────────────────────────────────────────
 
-    public function testProcessAppliesProcessorsSequentially(): void
+    #[Test]
+    public function processAppliesProcessorsSequentially(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::trim(),
@@ -64,14 +69,16 @@ final class PipelineTest extends TestCase
         $this->assertSame('HELLO WORLD', $result);
     }
 
-    public function testProcessPassthroughOnEmptyPipeline(): void
+    #[Test]
+    public function processPassthroughOnEmptyPipeline(): void
     {
         $pipeline = new Pipeline();
 
         $this->assertSame('unchanged', $pipeline->process('unchanged'));
     }
 
-    public function testProcessPreservesTypeForNonStringInput(): void
+    #[Test]
+    public function processPreservesTypeForNonStringInput(): void
     {
         $pipeline = new Pipeline([StubProcessor::identity()]);
 
@@ -80,7 +87,8 @@ final class PipelineTest extends TestCase
         $this->assertNull($pipeline->process(null));
     }
 
-    public function testProcessChainsMultipleTransformations(): void
+    #[Test]
+    public function processChainsMultipleTransformations(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::trim(),
@@ -93,7 +101,8 @@ final class PipelineTest extends TestCase
         $this->assertSame('hello!', $result);
     }
 
-    public function testProcessSingleProcessorPipeline(): void
+    #[Test]
+    public function processSingleProcessorPipeline(): void
     {
         $pipeline = new Pipeline([StubProcessor::uppercase()]);
 
@@ -102,7 +111,8 @@ final class PipelineTest extends TestCase
 
     // ── Execution Errors ────────────────────────────────────────────
 
-    public function testProcessWrapsExceptionInPipelineExecutionException(): void
+    #[Test]
+    public function processWrapsExceptionInPipelineExecutionException(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::trim(),
@@ -115,7 +125,8 @@ final class PipelineTest extends TestCase
         $pipeline->process('input');
     }
 
-    public function testProcessPreservesOriginalExceptionAsPrevious(): void
+    #[Test]
+    public function processPreservesOriginalExceptionAsPrevious(): void
     {
         $original = new \LogicException('root cause');
         $pipeline = new Pipeline([
@@ -132,7 +143,8 @@ final class PipelineTest extends TestCase
         }
     }
 
-    public function testNestedFailureIsChainedWithOuterStage(): void
+    #[Test]
+    public function nestedFailureIsChainedWithOuterStage(): void
     {
         // A processor that internally runs its own pipeline fails at inner stage 0.
         $inner = PipelineExecutionException::atStage('InnerProcessor', 0, new \RuntimeException('inner'));
@@ -154,7 +166,8 @@ final class PipelineTest extends TestCase
         }
     }
 
-    public function testStageFailureNamesTheDecoratedProcessorNotTheWrapper(): void
+    #[Test]
+    public function stageFailureNamesTheDecoratedProcessorNotTheWrapper(): void
     {
         $pipeline = new Pipeline([
             new ProcessorHandler(
@@ -173,7 +186,8 @@ final class PipelineTest extends TestCase
         }
     }
 
-    public function testProcessReportsCorrectStageIndex(): void
+    #[Test]
+    public function processReportsCorrectStageIndex(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::identity(),
@@ -191,7 +205,8 @@ final class PipelineTest extends TestCase
 
     // ── Immutability (ARFA P1) ──────────────────────────────────────
 
-    public function testWithProcessorReturnsNewInstance(): void
+    #[Test]
+    public function withProcessorReturnsNewInstance(): void
     {
         $original = new Pipeline([StubProcessor::trim()]);
         $extended = $original->withProcessor(StubProcessor::uppercase());
@@ -201,7 +216,8 @@ final class PipelineTest extends TestCase
         $this->assertSame(2, $extended->count());
     }
 
-    public function testWithProcessorDoesNotModifyOriginal(): void
+    #[Test]
+    public function withProcessorDoesNotModifyOriginal(): void
     {
         $original = new Pipeline();
         $original->withProcessor(StubProcessor::trim());
@@ -209,7 +225,8 @@ final class PipelineTest extends TestCase
         $this->assertTrue($original->isEmpty());
     }
 
-    public function testWithPipelineReturnsNewInstance(): void
+    #[Test]
+    public function withPipelineReturnsNewInstance(): void
     {
         $first = new Pipeline([StubProcessor::trim()]);
         $second = new Pipeline([StubProcessor::uppercase()]);
@@ -223,7 +240,8 @@ final class PipelineTest extends TestCase
         $this->assertSame(2, $combined->count());
     }
 
-    public function testWithPipelinePreservesProcessorOrder(): void
+    #[Test]
+    public function withPipelinePreservesProcessorOrder(): void
     {
         $first = new Pipeline([StubProcessor::trim()]);
         $second = new Pipeline([StubProcessor::uppercase()]);
@@ -235,7 +253,8 @@ final class PipelineTest extends TestCase
         $this->assertSame('HELLO', $result);
     }
 
-    public function testImmutableChainComposition(): void
+    #[Test]
+    public function immutableChainComposition(): void
     {
         $base = new Pipeline();
         $step1 = $base->withProcessor(StubProcessor::trim());
@@ -254,7 +273,8 @@ final class PipelineTest extends TestCase
 
     // ── Introspection ───────────────────────────────────────────────
 
-    public function testGetProcessorsReturnsList(): void
+    #[Test]
+    public function getProcessorsReturnsList(): void
     {
         $p1 = StubProcessor::trim();
         $p2 = StubProcessor::uppercase();
@@ -266,7 +286,8 @@ final class PipelineTest extends TestCase
         $this->assertSame($p2, $processors[1]);
     }
 
-    public function testCountReturnsProcessorCount(): void
+    #[Test]
+    public function countReturnsProcessorCount(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::trim(),
@@ -277,19 +298,22 @@ final class PipelineTest extends TestCase
         $this->assertSame(3, $pipeline->count());
     }
 
-    public function testIsEmptyReturnsTrueForEmptyPipeline(): void
+    #[Test]
+    public function isEmptyReturnsTrueForEmptyPipeline(): void
     {
         $this->assertTrue(new Pipeline()->isEmpty());
     }
 
-    public function testIsEmptyReturnsFalseForNonEmptyPipeline(): void
+    #[Test]
+    public function isEmptyReturnsFalseForNonEmptyPipeline(): void
     {
         $pipeline = new Pipeline([StubProcessor::identity()]);
 
         $this->assertFalse($pipeline->isEmpty());
     }
 
-    public function testPipelineIsCountableViaCountFunction(): void
+    #[Test]
+    public function pipelineIsCountableViaCountFunction(): void
     {
         $pipeline = new Pipeline([
             StubProcessor::trim(),
@@ -300,7 +324,8 @@ final class PipelineTest extends TestCase
         $this->assertCount(2, $pipeline);
     }
 
-    public function testWithPipelineAppendsEveryStageOfTheOther(): void
+    #[Test]
+    public function withPipelineAppendsEveryStageOfTheOther(): void
     {
         $left = new Pipeline([StubProcessor::identity()]);
         $right = new Pipeline([StubProcessor::uppercase(), StubProcessor::trim(), StubProcessor::identity()]);
@@ -314,12 +339,14 @@ final class PipelineTest extends TestCase
 
     // ── A pipeline is a Processor ───────────────────────────────────
 
-    public function testAPipelineIsAProcessor(): void
+    #[Test]
+    public function APipelineIsAProcessor(): void
     {
         $this->assertInstanceOf(Processor::class, new Pipeline());
     }
 
-    public function testANestedPipelineRunsAsOneStage(): void
+    #[Test]
+    public function ANestedPipelineRunsAsOneStage(): void
     {
         $inner = new Pipeline([StubProcessor::append('-b'), StubProcessor::append('-c')]);
         $outer = new Pipeline([StubProcessor::append('-a'), $inner, StubProcessor::uppercase()]);
@@ -330,7 +357,8 @@ final class PipelineTest extends TestCase
         $this->assertCount(5, $outer->withPipeline($inner), 'withPipeline() flattens instead');
     }
 
-    public function testANestedPipelineFailureChainsBothStages(): void
+    #[Test]
+    public function ANestedPipelineFailureChainsBothStages(): void
     {
         $inner = new Pipeline([StubProcessor::identity(), StubFailingProcessor::withMessage('deep')]);
         $outer = new Pipeline([StubProcessor::identity(), $inner]);
