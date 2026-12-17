@@ -1,8 +1,8 @@
 # QD-V460-COMPLIANCE: kariricode/processor-pipeline
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of `main` at `ccfbbac5483ba319aa4ea5033b3f33cd7b9b85ce`
-(2026-12-16), [run 49959100588](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/49959100588), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `77986820ad2b5787060442faa2a6d856e1b85ce9`
+(2026-12-17), [run 49959964902](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/49959964902), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
 tools locked in `devkit.lock`. The component version is 4.0.0, released
@@ -31,7 +31,7 @@ PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` ([run 49959100588](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/49959100588)).
+CI repeats every row above on each push to `main` ([run 49959964902](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/49959964902)).
 
 ## Not automated
 
