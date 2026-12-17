@@ -30,8 +30,8 @@ tools locked in `devkit.lock`. The component version is 4.1.0, released from thi
 PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty.
 
 The warning of `kcode spec:check` says that kcode 1.9.0 checks against the
-manifest of Specification 4.8.1 while the component declares 4.8.1, a patch
-that changes no rule (E-093).
+4.8.0 manifest it bundles while the component declares 4.8.1, a patch that
+changes no rule (E-093).
 
 ## Reproduction
 
