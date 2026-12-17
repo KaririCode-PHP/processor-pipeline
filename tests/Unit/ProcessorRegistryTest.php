@@ -6,7 +6,7 @@ namespace KaririCode\ProcessorPipeline\Tests\Unit;
 
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorRegistryTest extends TestCase

@@ -6,7 +6,7 @@ namespace KaririCode\ProcessorPipeline\Integration;
 
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Resilience\RetryPolicy;
-use KaririCode\ProcessorPipeline\Handler\ProcessorDecorator;
+use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
 
 /**
  * Runs a stage again after a failure the policy classifies as transient.

@@ -44,13 +44,13 @@ a `ProcessorBuilder` turns a declarative specification into an immutable
 
 | Type | Kind | Role |
 |---|---|---|
-| `Pipeline\Pipeline` | final readonly class, implements `Processor` and `Countable` | runs the stages in order; fails fast with `PipelineExecutionException`; as a `Processor` it can be a stage of another pipeline or a registered processor (ADR-004, Amendment) |
+| `Core\Pipeline\Pipeline` | final readonly class, implements `Processor` and `Countable` | runs the stages in order; fails fast with `PipelineExecutionException`; as a `Processor` it can be a stage of another pipeline or a registered processor (ADR-004, Amendment) |
 | `ProcessorRegistry` | final class | prototypes by context and name; `get()` throws, `find()` returns null (§8.1) |
 | `ProcessorBuilder` | final readonly class | specification → pipeline; rejects malformed entries |
-| `Result\ProcessingResultCollection` | final class | mutable accumulator of errors, warnings and trace, one per execution |
-| `Handler\ProcessorHandler` | final readonly class | records a stage failure; rethrows unless `haltOnError: false` |
-| `Handler\ProcessorDecorator` | interface | exposes the wrapped processor for stage naming |
-| `Observer\PipelineObserver` | interface | per-stage durations in nanoseconds |
+| `Core\Result\ProcessingResultCollection` | final class | mutable accumulator of errors, warnings and trace, one per execution |
+| `Core\Handler\ProcessorHandler` | final readonly class | records a stage failure; rethrows unless `haltOnError: false` |
+| `Core\Handler\ProcessorDecorator` | interface | exposes the wrapped processor for stage naming |
+| `Core\Observer\PipelineObserver` | interface | per-stage durations in nanoseconds |
 | `Integration\CircuitBreakerProcessor`, `RateLimitedProcessor`, `RetryingProcessor` | final readonly classes | resilience over contract ports (ADR-008) |
 | `Attribute\Process` | attribute | carries a specification for consumers that read attributes |
 | `Exception\*` | exceptions | §5 |

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace KaririCode\ProcessorPipeline\Tests\Integration;
 
+use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
+use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
+use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
-use KaririCode\ProcessorPipeline\Handler\ProcessorHandler;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
-use KaririCode\ProcessorPipeline\Result\ProcessingResultCollection;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubConfigurableProcessor;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubFailingProcessor;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubConfigurableProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\TestCase;
 
 final class PipelineIntegrationTest extends TestCase

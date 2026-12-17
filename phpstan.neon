@@ -7,3 +7,4 @@ parameters:
     # The tests extend PHPUnit, which comes with the toolchain.
     scanDirectories:
         - .kcode/vendor/phpunit/phpunit/src
+        - .kcode/vendor/nikic/php-parser/lib

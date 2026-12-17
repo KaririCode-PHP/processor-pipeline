@@ -6,9 +6,9 @@ namespace KaririCode\ProcessorPipeline\Integration;
 
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Resilience\RateLimiter;
+use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
+use KaririCode\ProcessorPipeline\Core\Handler\StageName;
 use KaririCode\ProcessorPipeline\Exception\RateLimitExceededException;
-use KaririCode\ProcessorPipeline\Handler\ProcessorDecorator;
-use KaririCode\ProcessorPipeline\Handler\StageName;
 
 /**
  * Runs a stage only while its rate limit allows, to protect what the stage

@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 use KaririCode\Contract\Processor\ConfigurableProcessor;
 use KaririCode\Contract\Processor\Processor;
-use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
+use KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
 
