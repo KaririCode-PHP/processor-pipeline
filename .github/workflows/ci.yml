@@ -1,9 +1,9 @@
-# Quality gates of the KaririCode Specification 4.6 (§13.3, §17.3, §29.1, §32).
+# Quality gates of the KaririCode Specification 4.8 (§13.3, §17.3, §29.1, §32).
 # Actions are pinned by full commit SHA, never by tag: a tag can be moved to
 # malicious code (CVE-2025-30066, tj-actions/changed-files). The comment after
 # each pin names the release it resolves to.
 #
-# kcode 1.8.0, pinned by version and SHA-256, installs the toolchain locked in
+# kcode 1.9.0, pinned by version and SHA-256, installs the toolchain locked in
 # devkit.lock and runs the root configs (ADR-009).
 name: CI
 
@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 env:
-  KCODE_VERSION: 1.8.0
-  KCODE_SHA256: ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d
+  KCODE_VERSION: 1.9.0
+  KCODE_SHA256: a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b
 
 jobs:
   gates:

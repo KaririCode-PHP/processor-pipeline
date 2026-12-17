@@ -58,7 +58,7 @@ final readonly class CircuitBreakerProcessor implements ProcessorDecorator
         $permit = $this->breaker->acquirePermit();
 
         try {
-            /** @psalm-suppress MixedAssignment The Processor contract is mixed → mixed. */
+            /** @psalm-suppress MixedAssignment The Processor contract is mixed → mixed, and PHP cannot declare the type of a local variable (E-077). */
             $output = $this->inner->process($input);
         } catch (\Throwable $error) {
             $this->breaker->recordFailure($permit, $error);

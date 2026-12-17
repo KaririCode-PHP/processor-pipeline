@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Immutable, observable processor pipelines with a fail-closed builder, per-stage metrics and resilience decorators.
 
@@ -136,7 +137,7 @@ try {
     $pipeline->process('  not-an-email ');
 } catch (PipelineExecutionException $e) {
     assert($e->getCode() === PipelineExecutionException::STAGE_FAILED);
-    assert($e->context['stage'] === 1);
+    assert($e->stageIndex === 1);
     assert($e->getPrevious()->getMessage() === 'Invalid email.');
     assert(!str_contains($e->getMessage(), 'not-an-email'));
 }
@@ -236,6 +237,7 @@ delays capped.
 - Consumers depend on the concrete `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry`; the contract's interfaces of those names are not implemented ([ADR-004](docs/adr/ADR-004-contract-compatibility.md)).
 - A specification array is checked at build time, at runtime; static analysis cannot validate it ([ADR-003](docs/adr/ADR-003-processor-specification-format.md)).
 - An unconfigured entry uses the registered instance itself, so a stateful processor is shared between pipelines; a configured entry gets a clone ([ADR-005](docs/adr/ADR-005-configuration-isolation.md)).
+- A stage failure is `Runtime` whatever its cause, since the pipeline cannot tell who can fix it; an edge that answers with the cause's family reads `getPrevious()` ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Architecture
 
@@ -267,25 +269,34 @@ kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 
 ## Errors
 
-Every exception implements one family of `kariricode/contract` 2.11.0, and
-its message starts with `[PP_<code>]`.
+Every exception is a final class whose family of `kariricode/contract` says
+who can fix it (KaririCode Specification 4.8.1 §8.4), its message starts with
+`[PP_<code>]`, and what a handler needs is a typed property: no message
+repeats a caller's value.
 
-| Code | Exception | Family | Cause |
-|---|---|---|---|
-| 8501 | `ProcessorNotFoundException` | `NotFound` | no processor under that name in the context |
-| 8510 | `InvalidProcessorConfigurationException` | `Configuration` | specification entry outside the grammar |
-| 8511 | `InvalidProcessorConfigurationException` | `Configuration` | option keyed by an integer |
-| 8512 | `InvalidProcessorConfigurationException` | `Configuration` | options for a processor that is not configurable |
-| 8520 | `PipelineExecutionException` | `Runtime` | a stage threw; the cause is `getPrevious()` |
-| 8530 | `RateLimitExceededException` | `Runtime` | the stage's rate limit was reached |
+| Code | Exception | Family | Cause | Typed data |
+|---|---|---|---|---|
+| 8501 | `ProcessorNotFoundException` | `Configuration` (and `NotFound` until 5.0.0) | no processor under that name in the context | `$processorName`, `$contextName` |
+| 8510 | `InvalidProcessorConfigurationException` | `Configuration` | specification entry outside the grammar | `$specificationKey`, `$valueType` |
+| 8511 | `InvalidProcessorConfigurationException` | `Configuration` | option keyed by an integer | `$processorName`, `$optionKey` |
+| 8512 | `InvalidProcessorConfigurationException` | `Configuration` | options for a processor that is not configurable | `$processorName` |
+| 8520 | `PipelineExecutionException` | `Runtime` | a stage threw; the cause is `getPrevious()` | `$processorName`, `$stageIndex` |
+| 8530 | `RateLimitExceededException` | `Runtime` (`CallNotPermittedException`) | the stage's rate limit was reached | `$processorName`, `$retryAfterSeconds` |
+
+A missing processor is a fault of the application's setup, which only a
+change of that setup fixes, so 4.1.0 adds `Configuration` to
+`ProcessorNotFoundException`; `Category::of()` of `kariricode/exception` reads
+it first. The `$context` array repeats the typed data until 5.0.0, which also
+gives each failure a private constructor and the three rules of 8510–8512 a
+class each ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 
@@ -294,18 +305,18 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
 The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`, ADR-009).
 
-Install `kcode` once (PHP 8.4+):
+Install `kcode` 1.9.0 once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
 From the repository root:
@@ -315,13 +326,21 @@ composer install          # kariricode/contract only
 kcode init                # install the pinned toolchain into .kcode/
 composer check            # cs-check, phpstan, psalm, complexity, test, test-conformance, security
 composer infection        # mutation testing (MSI ≥ 80; needs pcov or Xdebug)
+composer perf-cachegrind  # instruction lanes of process() and buildPipeline() (needs Valgrind)
 composer sbom             # CycloneDX 1.5
 ```
+
+Validation runs this package on the request path, so `composer perf-cachegrind`
+keeps the speed of `Pipeline::process()` and `ProcessorBuilder::buildPipeline()`:
+it counts the instructions of the lanes in [tools/quality](tools/quality), with
+OPcache and with the JIT, and fails when one grows more than 1% over the
+baseline committed in `tools/quality/devkit-instructions.json` (KaririCode
+Specification 4.8.1 §13.4; [ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Documentation
 
 - [SPEC-001](docs/spec/SPEC-001-processor-pipeline.md): types, algorithms, error model, migration from 1.x
-- [ADR-001 … ADR-009](docs/adr/): design decisions
+- [ADR-001 … ADR-010](docs/adr/): design decisions
 - [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md)
 
 Class docblocks hold the detailed reference; their examples run in the test

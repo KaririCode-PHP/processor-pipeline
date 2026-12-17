@@ -88,17 +88,28 @@ RETURN state
 `$attempt` counts the calls already made, all failed (contract SPEC-001 §2.2).
 The policy decides whether to retry and the delay; the decorator waits.
 
-## 5. Error Model (ADR-007)
+## 5. Error Model (ADR-007, ADR-010)
 
-| Exception | Contract family | Code | Edge mapping (contract ADR-005) |
-|---|---|---|---|
-| `ProcessorNotFoundException` | `NotFound` | 8501 | 404 |
-| `InvalidProcessorConfigurationException` | `Configuration` | 8510, 8511, 8512 | 500 |
-| `PipelineExecutionException` | `Runtime` | 8520 | 500, or 503 when `getPrevious()` is a `CallNotPermittedException` |
-| `RateLimitExceededException` | `Runtime` (`CallNotPermittedException`) | 8530 | 503 with `Retry-After` |
+| Exception | Contract family | Code | Typed data | Edge mapping (contract ADR-005) |
+|---|---|---|---|---|
+| `ProcessorNotFoundException` | `Configuration`, and `NotFound` until 5.0.0 | 8501 | `$processorName`, `$contextName` | 500 (`Category::of()` reads `Configuration` first) |
+| `InvalidProcessorConfigurationException` | `Configuration` | 8510, 8511, 8512 | `$specificationKey`, `$valueType`, `$processorName`, `$optionKey` | 500 |
+| `PipelineExecutionException` | `Runtime` | 8520 | `$processorName`, `$stageIndex` | 500, or 503 when `getPrevious()` is a `CallNotPermittedException` |
+| `RateLimitExceededException` | `Runtime` (`CallNotPermittedException`) | 8530 | `$processorName`, `$retryAfterSeconds` | 503 with `Retry-After` |
 
+- The family says who can fix the failure (Specification 4.8.1 §8.4,
+  E-075, E-076): a missing processor, a specification and options belong to
+  the application's setup; a stage that failed and a rate limit that denied
+  a call are `Runtime`. The pipeline cannot tell who can fix the cause of a
+  stage failure, so an edge that answers with the cause's family reads
+  `getPrevious()`.
 - Messages start with `[PP_<code>]` and hold only code identifiers; caller
-  values are in `$context` (Spec §20.3).
+  values are typed properties (Spec §20.3). The deprecated `$context` array
+  repeats them until 5.0.0.
+- Until 5.0.0 the constructor stays the base's, final and protected, and
+  `InvalidProcessorConfigurationException` carries three codes; 5.0.0 gives
+  each failure a private constructor that fixes its code and each rule of
+  8510–8512 a class (ADR-010).
 - `ProcessorHandler` fails closed by default (Spec §8.3, §18).
 - A stage failure is always chained: `getPrevious()` holds the cause, and a
   nested pipeline's failure keeps both stages (ADR-006).
@@ -112,7 +123,16 @@ The policy decides whether to retry and the delay; the decorator waits.
 ## 7. Quality
 
 Gates, measured values, escaped mutants and open items:
-[QD-V433-COMPLIANCE](../quality/QD-V433-COMPLIANCE.md).
+[QD-V480-COMPLIANCE](../quality/QD-V480-COMPLIANCE.md); the records of
+earlier versions stay in [docs/quality](../quality).
+
+Validation runs this package on the request path, so two instruction lanes
+keep the speed of its hot operations (Specification 4.8.1 §13.4, E-078;
+ADR-010): `pipeline-process` runs 1,000 values through a pipeline of five
+stages, and `pipeline-build` builds 200 pipelines from a specification of
+five entries, one configured. `composer perf-cachegrind` counts them with
+OPcache, with and without the JIT, and fails when a lane grows more than 1%
+over the baseline in `tools/quality/devkit-instructions.json`.
 
 Documentation follows Spec V4.3.3 §17 (criteria C1–C5, which replaced the
 line-count target under E-005). Every ```php block in `src/` docblocks runs in

@@ -152,7 +152,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *
  * $registry = new ProcessorRegistry()->register('validator', 'required', new RequiredValidator());
  *
- * // A miss is a bug: get() throws, with structured context.
+ * // A miss is a bug: get() throws, with the names as typed data.
  * $caught = null;
  * try {
  *     $registry->get('validator', 'emial');
@@ -160,7 +160,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *     $caught = $e;
  * }
  * assert($caught !== null);
- * assert($caught->context === ['processor' => 'emial', 'context' => 'validator']);
+ * assert($caught->processorName === 'emial' && $caught->contextName === 'validator');
  *
  * // A miss is expected: find() returns null.
  * $email = $registry->find('validator', 'email') ?? new EmailValidator();
@@ -498,11 +498,11 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *     try {
  *         $builder->buildPipeline($context, $spec);
  *     } catch (ProcessorNotFoundException $e) {
- *         $failures[$field] = $e->context;
+ *         $failures[$field] = [$e->processorName, $e->contextName];
  *     }
  * }
  *
- * assert($failures === ['signup.name' => ['processor' => 'titlecase', 'context' => 'sanitizer']]);
+ * assert($failures === ['signup.name' => ['titlecase', 'sanitizer']]);
  * ```
  *
  * For logs and debug endpoints, summarise the registry by class name
@@ -539,7 +539,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  * } catch (ProcessorNotFoundException $e) {
  *     $caught = $e;
  * }
- * assert($caught !== null && $caught->context['processor'] === 'shell_exec');
+ * assert($caught !== null && $caught->processorName === 'shell_exec');
  * ```
  *
  * Two rules preserve that property:
@@ -752,7 +752,7 @@ final class ProcessorRegistry implements \Countable
      *     $caught = $e;
      * }
      * assert($caught?->getCode() === ProcessorNotFoundException::NOT_REGISTERED);
-     * assert($caught->context === ['processor' => 'email', 'context' => 'validator']);
+     * assert($caught->processorName === 'email' && $caught->contextName === 'validator');
      * assert(!str_contains($caught->getMessage(), 'email'));
      * ```
      *

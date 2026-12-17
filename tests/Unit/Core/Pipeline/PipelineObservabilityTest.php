@@ -12,6 +12,7 @@ use KaririCode\ProcessorPipeline\Tests\Support\RecordingObserver;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubSelfDecorator;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +22,8 @@ final class PipelineObservabilityTest extends TestCase
 {
     // ── Metrics per stage ───────────────────────────────────────────
 
-    public function testObserverReceivesOneSuccessPerStageInOrder(): void
+    #[Test]
+    public function observerReceivesOneSuccessPerStageInOrder(): void
     {
         $observer = new RecordingObserver();
         $pipeline = new Pipeline([StubProcessor::trim(), StubProcessor::uppercase()], $observer);
@@ -36,7 +38,8 @@ final class PipelineObservabilityTest extends TestCase
         }
     }
 
-    public function testObserverReceivesFailureWithCauseAndNoLaterStages(): void
+    #[Test]
+    public function observerReceivesFailureWithCauseAndNoLaterStages(): void
     {
         $observer = new RecordingObserver();
         $cause = new \RuntimeException('boom');
@@ -58,7 +61,8 @@ final class PipelineObservabilityTest extends TestCase
         $this->assertSame($cause, $observer->events[1]['cause']);
     }
 
-    public function testObserverSeesTheDecoratedProcessorName(): void
+    #[Test]
+    public function observerSeesTheDecoratedProcessorName(): void
     {
         $observer = new RecordingObserver();
         $pipeline = new Pipeline([
@@ -72,7 +76,8 @@ final class PipelineObservabilityTest extends TestCase
 
     // ── Observer propagation (immutability, P1) ─────────────────────
 
-    public function testWithObserverReturnsNewInstanceAndLeavesOriginalUnobserved(): void
+    #[Test]
+    public function withObserverReturnsNewInstanceAndLeavesOriginalUnobserved(): void
     {
         $observer = new RecordingObserver();
         $original = new Pipeline([StubProcessor::identity()]);
@@ -86,7 +91,8 @@ final class PipelineObservabilityTest extends TestCase
         $this->assertNotSame($original, $observed);
     }
 
-    public function testWithProcessorAndWithPipelineKeepTheObserver(): void
+    #[Test]
+    public function withProcessorAndWithPipelineKeepTheObserver(): void
     {
         $observer = new RecordingObserver();
         $base = new Pipeline([StubProcessor::identity()], $observer);
@@ -98,7 +104,8 @@ final class PipelineObservabilityTest extends TestCase
         $this->assertCount(3, $observer->events);
     }
 
-    public function testWithObserverNullDetaches(): void
+    #[Test]
+    public function withObserverNullDetaches(): void
     {
         $observer = new RecordingObserver();
         $pipeline = new Pipeline([StubProcessor::identity()], $observer);
@@ -110,7 +117,8 @@ final class PipelineObservabilityTest extends TestCase
 
     // ── Termination theorem: bounded decorator walk ─────────────────
 
-    public function testCyclicDecoratorTerminatesAndIsStillNamed(): void
+    #[Test]
+    public function cyclicDecoratorTerminatesAndIsStillNamed(): void
     {
         $pipeline = new Pipeline([new StubSelfDecorator()]);
 
@@ -125,7 +133,8 @@ final class PipelineObservabilityTest extends TestCase
 
     // ── Trace: exception chain keeps every level ────────────────────
 
-    public function testTwoLevelNestingKeepsBothStagesInTheChain(): void
+    #[Test]
+    public function twoLevelNestingKeepsBothStagesInTheChain(): void
     {
         $inner = new Pipeline([StubProcessor::identity(), StubFailingProcessor::withMessage('deep')]);
         $outer = new Pipeline([
@@ -149,7 +158,8 @@ final class PipelineObservabilityTest extends TestCase
         }
     }
 
-    public function testReportedDurationsFitInsideTheMeasuredRun(): void
+    #[Test]
+    public function reportedDurationsFitInsideTheMeasuredRun(): void
     {
         $observer = new \KaririCode\ProcessorPipeline\Tests\Support\RecordingObserver();
         $pipeline = new \KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline(
@@ -171,7 +181,8 @@ final class PipelineObservabilityTest extends TestCase
         }
     }
 
-    public function testANestedPipelineKeepsItsOwnObserver(): void
+    #[Test]
+    public function ANestedPipelineKeepsItsOwnObserver(): void
     {
         $innerLog = new RecordingObserver();
         $outerLog = new RecordingObserver();

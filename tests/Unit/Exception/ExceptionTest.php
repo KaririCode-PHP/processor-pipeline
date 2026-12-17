@@ -8,11 +8,13 @@ use KaririCode\ProcessorPipeline\Exception\InvalidProcessorConfigurationExceptio
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 use KaririCode\ProcessorPipeline\Exception\ProcessorPipelineException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ExceptionTest extends TestCase
 {
-    public function testAllExceptionsShareTheComponentRoot(): void
+    #[Test]
+    public function allExceptionsShareTheComponentRoot(): void
     {
         $exceptions = [
             ProcessorNotFoundException::forNameInContext('x', 'ctx'),
@@ -28,7 +30,8 @@ final class ExceptionTest extends TestCase
         }
     }
 
-    public function testNotFoundKeepsNameAndContext(): void
+    #[Test]
+    public function notFoundKeepsNameAndContext(): void
     {
         $exception = ProcessorNotFoundException::forNameInContext('missing', 'validator');
 
@@ -36,7 +39,8 @@ final class ExceptionTest extends TestCase
         $this->assertSame(['processor' => 'missing', 'context' => 'validator'], $exception->context);
     }
 
-    public function testSpecificationEntryKeepsKeyAndType(): void
+    #[Test]
+    public function specificationEntryKeepsKeyAndType(): void
     {
         $exception = InvalidProcessorConfigurationException::forSpecificationEntry(3, 1.5);
 
@@ -44,7 +48,8 @@ final class ExceptionTest extends TestCase
         $this->assertSame(['specKey' => 3, 'valueType' => 'float'], $exception->context);
     }
 
-    public function testAtStageChainsTheCauseAndNamesTheStage(): void
+    #[Test]
+    public function atStageChainsTheCauseAndNamesTheStage(): void
     {
         $cause = new \LogicException('inner detail');
         $exception = PipelineExecutionException::atStage('App\\Proc', 3, $cause);
@@ -57,7 +62,8 @@ final class ExceptionTest extends TestCase
         );
     }
 
-    public function testConstructionIsReservedToTheNamedFactories(): void
+    #[Test]
+    public function constructionIsReservedToTheNamedFactories(): void
     {
         $constructor = new \ReflectionMethod(ProcessorPipelineException::class, '__construct');
 

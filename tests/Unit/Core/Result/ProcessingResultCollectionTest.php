@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\ProcessorPipeline\Tests\Unit\Core\Result;
 
 use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessingResultCollectionTest extends TestCase
@@ -18,26 +19,30 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Initial State ───────────────────────────────────────────────
 
-    public function testNewCollectionHasNoErrors(): void
+    #[Test]
+    public function newCollectionHasNoErrors(): void
     {
         $this->assertFalse($this->collection->hasErrors());
         $this->assertSame([], $this->collection->getErrors());
     }
 
-    public function testNewCollectionHasNoWarnings(): void
+    #[Test]
+    public function newCollectionHasNoWarnings(): void
     {
         $this->assertFalse($this->collection->hasWarnings());
         $this->assertSame([], $this->collection->getWarnings());
     }
 
-    public function testNewCollectionHasEmptyTrace(): void
+    #[Test]
+    public function newCollectionHasEmptyTrace(): void
     {
         $this->assertSame([], $this->collection->getExecutionTrace());
     }
 
     // ── Error Recording ─────────────────────────────────────────────
 
-    public function testAddErrorRecordsEntry(): void
+    #[Test]
+    public function addErrorRecordsEntry(): void
     {
         $this->collection->addError('App\\Validator\\Email', 'invalidFormat', 'Not a valid email.');
 
@@ -50,7 +55,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertSame('Not a valid email.', $errors['App\\Validator\\Email'][0]['message']);
     }
 
-    public function testAddErrorKeepsTheFullyQualifiedName(): void
+    #[Test]
+    public function addErrorKeepsTheFullyQualifiedName(): void
     {
         $this->collection->addError(
             'KaririCode\\Validator\\Processor\\Logic\\RequiredValidator',
@@ -63,7 +69,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertArrayNotHasKey('RequiredValidator', $errors);
     }
 
-    public function testAddErrorAccumulatesMultipleErrorsPerProcessor(): void
+    #[Test]
+    public function addErrorAccumulatesMultipleErrorsPerProcessor(): void
     {
         $this->collection->addError('App\\Proc', 'err1', 'First');
         $this->collection->addError('App\\Proc', 'err2', 'Second');
@@ -72,7 +79,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertCount(2, $errors['App\\Proc']);
     }
 
-    public function testAddErrorAccumulatesAcrossProcessors(): void
+    #[Test]
+    public function addErrorAccumulatesAcrossProcessors(): void
     {
         $this->collection->addError('App\\Alpha', 'e1', 'msg1');
         $this->collection->addError('App\\Beta', 'e2', 'msg2');
@@ -84,7 +92,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Warning Recording ───────────────────────────────────────────
 
-    public function testAddWarningRecordsEntry(): void
+    #[Test]
+    public function addWarningRecordsEntry(): void
     {
         $this->collection->addWarning('App\\Proc', 'deprecatedField', 'Field is deprecated.');
 
@@ -95,7 +104,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertSame('deprecatedField', $warnings['App\\Proc'][0]['errorKey']);
     }
 
-    public function testWarningsDoNotAffectErrors(): void
+    #[Test]
+    public function warningsDoNotAffectErrors(): void
     {
         $this->collection->addWarning('App\\Proc', 'warn', 'A warning.');
 
@@ -105,7 +115,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Execution Trace ─────────────────────────────────────────────
 
-    public function testRecordExecutionAddsToTrace(): void
+    #[Test]
+    public function recordExecutionAddsToTrace(): void
     {
         $this->collection->recordExecution('App\\ProcessorA');
         $this->collection->recordExecution('App\\ProcessorB');
@@ -115,7 +126,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertSame(['App\\ProcessorA', 'App\\ProcessorB'], $trace);
     }
 
-    public function testRecordExecutionPreservesOrder(): void
+    #[Test]
+    public function recordExecutionPreservesOrder(): void
     {
         $this->collection->recordExecution('First');
         $this->collection->recordExecution('Second');
@@ -126,28 +138,32 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Property Hooks (PHP 8.4) ────────────────────────────────────
 
-    public function testErrorsHookReturnsErrors(): void
+    #[Test]
+    public function errorsHookReturnsErrors(): void
     {
         $this->collection->addError('App\\X', 'key', 'msg');
 
         $this->assertSame($this->collection->getErrors(), $this->collection->errors);
     }
 
-    public function testWarningsHookReturnsWarnings(): void
+    #[Test]
+    public function warningsHookReturnsWarnings(): void
     {
         $this->collection->addWarning('App\\X', 'key', 'msg');
 
         $this->assertSame($this->collection->getWarnings(), $this->collection->warnings);
     }
 
-    public function testExecutionTraceHookReturnsTrace(): void
+    #[Test]
+    public function executionTraceHookReturnsTrace(): void
     {
         $this->collection->recordExecution('App\\X');
 
         $this->assertSame($this->collection->getExecutionTrace(), $this->collection->executionTrace);
     }
 
-    public function testHasErrorsHookMatchesMethod(): void
+    #[Test]
+    public function hasErrorsHookMatchesMethod(): void
     {
         $this->assertSame($this->collection->hasErrors(), $this->collection->hasErrors);
 
@@ -157,7 +173,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertTrue($this->collection->hasErrors);
     }
 
-    public function testHasWarningsHookMatchesMethod(): void
+    #[Test]
+    public function hasWarningsHookMatchesMethod(): void
     {
         $this->assertFalse($this->collection->hasWarnings);
 
@@ -166,7 +183,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertTrue($this->collection->hasWarnings);
     }
 
-    public function testErrorCountHookReturnsTotalEntries(): void
+    #[Test]
+    public function errorCountHookReturnsTotalEntries(): void
     {
         $this->assertSame(0, $this->collection->errorCount);
 
@@ -179,7 +197,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Merge ───────────────────────────────────────────────────────
 
-    public function testMergeCombinesErrors(): void
+    #[Test]
+    public function mergeCombinesErrors(): void
     {
         $other = new ProcessingResultCollection();
 
@@ -193,7 +212,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertArrayHasKey('App\\B', $errors);
     }
 
-    public function testMergeCombinesWarnings(): void
+    #[Test]
+    public function mergeCombinesWarnings(): void
     {
         $other = new ProcessingResultCollection();
 
@@ -207,7 +227,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertArrayHasKey('App\\B', $warnings);
     }
 
-    public function testMergeCombinesTraces(): void
+    #[Test]
+    public function mergeCombinesTraces(): void
     {
         $other = new ProcessingResultCollection();
 
@@ -219,7 +240,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertSame(['App\\First', 'App\\Second'], $this->collection->getExecutionTrace());
     }
 
-    public function testMergeAccumulatesSameProcessorErrors(): void
+    #[Test]
+    public function mergeAccumulatesSameProcessorErrors(): void
     {
         $other = new ProcessingResultCollection();
 
@@ -231,7 +253,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertCount(2, $this->collection->getErrors()['App\\Proc']);
     }
 
-    public function testMergeDoesNotModifySource(): void
+    #[Test]
+    public function mergeDoesNotModifySource(): void
     {
         $other = new ProcessingResultCollection();
         $other->addError('App\\X', 'e', 'm');
@@ -244,7 +267,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Reset ───────────────────────────────────────────────────────
 
-    public function testResetClearsEverything(): void
+    #[Test]
+    public function resetClearsEverything(): void
     {
         $this->collection->addError('App\\A', 'e', 'm');
         $this->collection->addWarning('App\\B', 'w', 'm');
@@ -260,7 +284,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Regression: identity must be unambiguous (ARFA P5) ─────────
 
-    public function testSameShortNameInDifferentNamespacesStaysSeparate(): void
+    #[Test]
+    public function sameShortNameInDifferentNamespacesStaysSeparate(): void
     {
         $this->collection->addError('App\\Validator\\Email', 'invalid', 'from app');
         $this->collection->addError('Vendor\\Rules\\Email', 'invalid', 'from vendor');
@@ -270,7 +295,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertSame('from vendor', $this->collection->errors['Vendor\\Rules\\Email'][0]['message']);
     }
 
-    public function testErrorKeyAndTraceUseTheSameIdentity(): void
+    #[Test]
+    public function errorKeyAndTraceUseTheSameIdentity(): void
     {
         $this->collection->recordExecution('App\\Validator\\Email');
         $this->collection->addError('App\\Validator\\Email', 'invalid', 'msg');
@@ -283,7 +309,8 @@ final class ProcessingResultCollectionTest extends TestCase
 
     // ── Edge Cases ──────────────────────────────────────────────────
 
-    public function testSimpleClassNameWithoutNamespace(): void
+    #[Test]
+    public function simpleClassNameWithoutNamespace(): void
     {
         $this->collection->addError('SimpleProcessor', 'err', 'msg');
 
@@ -291,7 +318,8 @@ final class ProcessingResultCollectionTest extends TestCase
         $this->assertArrayHasKey('SimpleProcessor', $errors);
     }
 
-    public function testEmptyStringProcessorClass(): void
+    #[Test]
+    public function emptyStringProcessorClass(): void
     {
         $this->collection->addError('', 'err', 'msg');
 

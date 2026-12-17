@@ -346,15 +346,15 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *     try {
  *         $builder->buildPipeline('validator', $spec);
  *     } catch (InvalidProcessorConfigurationException $e) {
- *         $rejected[] = $e->context;
+ *         $rejected[] = [$e->specificationKey, $e->valueType];
  *     }
  * }
  *
  * assert($rejected === [
- *     ['specKey' => 'required', 'valueType' => 'string'],
- *     ['specKey' => 'required', 'valueType' => 'int'],
- *     ['specKey' => 'required', 'valueType' => 'null'],
- *     ['specKey' => 0, 'valueType' => 'array'],
+ *     ['required', 'string'],
+ *     ['required', 'int'],
+ *     ['required', 'null'],
+ *     [0, 'array'],
  * ]);
  * ```
  *
@@ -366,7 +366,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *     try {
  *         $builder->buildPipeline($context, $spec);
  *     } catch (InvalidProcessorConfigurationException $e) {
- *         $codes[$e->context['processor']] = $e->getCode();
+ *         $codes[$e->processorName ?? ''] = $e->getCode();
  *     }
  * }
  *
@@ -854,7 +854,7 @@ final readonly class ProcessorBuilder
             }
 
             // Option values are opaque to the builder; only the processor interprets them.
-            /** @psalm-suppress MixedAssignment */
+            /** @psalm-suppress MixedAssignment An option value is mixed by contract, and PHP cannot declare the type of an array element (E-077). */
             $normalized[$option] = $options[$option];
         }
 

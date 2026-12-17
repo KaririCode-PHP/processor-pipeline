@@ -17,11 +17,14 @@
 | [ADR-007](adr/ADR-007-exception-model-and-fail-closed-defaults.md) | Contract exception families, codes 8500–8599, messages without caller values, fail-closed handler |
 | [ADR-008](adr/ADR-008-resilience-decorators-over-contract-ports.md) | Circuit breaker, rate limit and retry as decorators over kariricode/contract ports |
 | [ADR-009](adr/ADR-009-toolchain-through-kcode.md) | Toolchain through KaririCode Devkit with the root configs | Accepted |
+| [ADR-010](adr/ADR-010-specification-4-8-1.md) | Specification 4.8.1: the family of who fixes a failure, typed data, explained overrides, instruction lanes for the request path | Accepted |
 
 The package overview and usage guide is the root [README](../README.md).
 
 ## Quality
 
-- [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) — gates, measured values, open items (PENDING)
+- [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) — gates and measured values of 4.1.0 (Specification 4.8.1)
+- [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) — gates and measured values of 4.0.0 (Specification 4.6.0)
+- [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) — gates and measured values of 3.x (Specification 4.3.3)
 - [SECURITY.md](../SECURITY.md) — threat model and reporting
 - [CHANGELOG.md](../CHANGELOG.md)

@@ -17,11 +17,13 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 use KaririCode\ProcessorPipeline\Exception\ProcessorPipelineException;
 use KaririCode\ProcessorPipeline\Exception\RateLimitExceededException;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Exceptions follow kariricode/contract 2.11.0 (one family each, numeric code
- * in the registered block 8500–8599) and never echo caller-supplied values.
+ * Exceptions take the family of kariricode/contract that says who can fix them
+ * (Specification 4.8.1 §8.4), carry a numeric code in the registered block
+ * 8500–8599, keep their data typed and never echo caller-supplied values.
  */
 final class ExceptionFamiliesTest extends TestCase
 {
@@ -30,7 +32,8 @@ final class ExceptionFamiliesTest extends TestCase
         Protocol::class, ContainerFailure::class, Runtime::class,
     ];
 
-    public function testBaseExceptionIsAbstractAndRootedInTheContract(): void
+    #[Test]
+    public function baseExceptionIsAbstractAndRootedInTheContract(): void
     {
         $base = new \ReflectionClass(ProcessorPipelineException::class);
 
@@ -38,22 +41,42 @@ final class ExceptionFamiliesTest extends TestCase
         $this->assertTrue($base->implementsInterface(ExceptionInterface::class));
     }
 
-    public function testEveryExceptionImplementsExactlyOneFamily(): void
+    #[Test]
+    public function everyExceptionTakesTheFamilyOfWhoCanFixIt(): void
     {
         $expected = [
-            ProcessorNotFoundException::class => NotFound::class,
-            InvalidProcessorConfigurationException::class => Configuration::class,
-            PipelineExecutionException::class => Runtime::class,
-            RateLimitExceededException::class => Runtime::class,
+            ProcessorNotFoundException::class => [NotFound::class, Configuration::class],
+            InvalidProcessorConfigurationException::class => [Configuration::class],
+            PipelineExecutionException::class => [Runtime::class],
+            RateLimitExceededException::class => [Runtime::class],
         ];
 
-        foreach ($expected as $exception => $family) {
+        foreach ($expected as $exception => $families) {
             $implemented = array_values(array_intersect(self::FAMILIES, array_keys(class_implements($exception))));
-            $this->assertSame([$family], $implemented, $exception);
+            $this->assertSame($families, $implemented, $exception);
         }
     }
 
-    public function testCodesAreUniqueAndInsideTheRegisteredBlock(): void
+    #[Test]
+    public function eachFailureKeepsItsDataTyped(): void
+    {
+        $notFound = ProcessorNotFoundException::forNameInContext('caller-secret', 'validator');
+        $entry = InvalidProcessorConfigurationException::forSpecificationEntry(3, 1.5);
+        $optionKey = InvalidProcessorConfigurationException::nonStringOptionKey('length', 0);
+        $notConfigurable = InvalidProcessorConfigurationException::notConfigurable('trim');
+        $stage = PipelineExecutionException::atStage('App\\Rule\\Email', 2, new \RuntimeException('cause'));
+        $limited = RateLimitExceededException::forStage('App\\Geo', 7);
+
+        $this->assertSame(['caller-secret', 'validator'], [$notFound->processorName, $notFound->contextName]);
+        $this->assertSame([3, 'float', null, null], [$entry->specificationKey, $entry->valueType, $entry->processorName, $entry->optionKey]);
+        $this->assertSame([null, null, 'length', 0], [$optionKey->specificationKey, $optionKey->valueType, $optionKey->processorName, $optionKey->optionKey]);
+        $this->assertSame([null, null, 'trim', null], [$notConfigurable->specificationKey, $notConfigurable->valueType, $notConfigurable->processorName, $notConfigurable->optionKey]);
+        $this->assertSame(['App\\Rule\\Email', 2], [$stage->processorName, $stage->stageIndex]);
+        $this->assertSame(['App\\Geo', 7], [$limited->processorName, $limited->retryAfterSeconds]);
+    }
+
+    #[Test]
+    public function codesAreUniqueAndInsideTheRegisteredBlock(): void
     {
         $codes = array_map(static fn(\Throwable $e): int => $e->getCode(), self::samples());
 
@@ -64,7 +87,8 @@ final class ExceptionFamiliesTest extends TestCase
         $this->assertSame(count($codes), count(array_unique($codes)));
     }
 
-    public function testMessagesCarryTheirCodePrefix(): void
+    #[Test]
+    public function messagesCarryTheirCodePrefix(): void
     {
         foreach (self::samples() as $exception) {
             $this->assertStringStartsWith(sprintf('[PP_%d] ', $exception->getCode()), $exception->getMessage());
@@ -72,7 +96,8 @@ final class ExceptionFamiliesTest extends TestCase
     }
 
     #[Group('fail-closed')]
-    public function testMessagesNeverEchoCallerSuppliedValues(): void
+    #[Test]
+    public function messagesNeverEchoCallerSuppliedValues(): void
     {
         foreach (self::samples() as $exception) {
             foreach (['caller-secret', 'jane@example', 'yes-flag'] as $supplied) {
@@ -81,7 +106,8 @@ final class ExceptionFamiliesTest extends TestCase
         }
     }
 
-    public function testContextKeepsTheDetailsForDiagnostics(): void
+    #[Test]
+    public function theDeprecatedContextStillRepeatsTheDetails(): void
     {
         [$notFound, $entry, $optionKey, $notConfigurable, $stage, $limited] = self::samples();
 
@@ -110,7 +136,8 @@ final class ExceptionFamiliesTest extends TestCase
         ];
     }
 
-    public function testRateLimitContextNamesTheStageAndTheWait(): void
+    #[Test]
+    public function rateLimitContextNamesTheStageAndTheWait(): void
     {
         $this->assertSame(
             ['processor' => 'App\\Geo', 'retryAfterSeconds' => 7],

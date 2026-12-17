@@ -13,6 +13,7 @@ use KaririCode\ProcessorPipeline\ProcessorRegistry;
 use KaririCode\ProcessorPipeline\Tests\Support\StubConfigurableProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorBuilderTest extends TestCase
@@ -28,7 +29,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Simple Specification (name list) ────────────────────────────
 
-    public function testBuildPipelineFromSimpleNameList(): void
+    #[Test]
+    public function buildPipelineFromSimpleNameList(): void
     {
         $this->registry->register('sanitizer', 'trim', StubProcessor::trim());
         $this->registry->register('sanitizer', 'upper', StubProcessor::uppercase());
@@ -39,7 +41,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame(2, $pipeline->count());
     }
 
-    public function testBuildPipelineExecutesCorrectly(): void
+    #[Test]
+    public function buildPipelineExecutesCorrectly(): void
     {
         $this->registry->register('sanitizer', 'trim', StubProcessor::trim());
         $this->registry->register('sanitizer', 'upper', StubProcessor::uppercase());
@@ -50,7 +53,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame('HELLO', $result);
     }
 
-    public function testBuildPipelinePreservesSpecOrder(): void
+    #[Test]
+    public function buildPipelinePreservesSpecOrder(): void
     {
         $this->registry->register('ctx', 'upper', StubProcessor::uppercase());
         $this->registry->register('ctx', 'append', StubProcessor::append('!'));
@@ -62,7 +66,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Enable/Disable Specification ────────────────────────────────
 
-    public function testBuildPipelineSkipsDisabledProcessors(): void
+    #[Test]
+    public function buildPipelineSkipsDisabledProcessors(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
         $this->registry->register('ctx', 'upper', StubProcessor::uppercase());
@@ -76,7 +81,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame('hello', $pipeline->process('  hello  '));
     }
 
-    public function testBuildPipelineWithAllDisabled(): void
+    #[Test]
+    public function buildPipelineWithAllDisabled(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
 
@@ -89,7 +95,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Configuration Specification ─────────────────────────────────
 
-    public function testBuildPipelineConfiguresConfigurableProcessor(): void
+    #[Test]
+    public function buildPipelineConfiguresConfigurableProcessor(): void
     {
         $configurable = new StubConfigurableProcessor();
         $this->registry->register('validator', 'length', $configurable);
@@ -106,7 +113,8 @@ final class ProcessorBuilderTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
-    public function testBuildPipelineThrowsWhenConfiguringNonConfigurableProcessor(): void
+    #[Test]
+    public function buildPipelineThrowsWhenConfiguringNonConfigurableProcessor(): void
     {
         $this->registry->register('ctx', 'simple', StubProcessor::identity());
 
@@ -120,7 +128,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Mixed Specification ─────────────────────────────────────────
 
-    public function testBuildPipelineMixedSpecificationFormat(): void
+    #[Test]
+    public function buildPipelineMixedSpecificationFormat(): void
     {
         $configurable = new StubConfigurableProcessor();
 
@@ -146,7 +155,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Empty Specification ─────────────────────────────────────────
 
-    public function testBuildPipelineFromEmptySpec(): void
+    #[Test]
+    public function buildPipelineFromEmptySpec(): void
     {
         $pipeline = $this->builder->buildPipeline('ctx', []);
 
@@ -156,7 +166,8 @@ final class ProcessorBuilderTest extends TestCase
     // ── Unknown Format Handling ─────────────────────────────────────
 
     #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
-    public function testUnknownFormatFailsTheBuildInsteadOfDroppingTheEntry(): void
+    #[Test]
+    public function unknownFormatFailsTheBuildInsteadOfDroppingTheEntry(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
         $this->registry->register('ctx', 'upper', StubProcessor::uppercase());
@@ -175,7 +186,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Error Cases ─────────────────────────────────────────────────
 
-    public function testBuildPipelineThrowsForUnregisteredProcessor(): void
+    #[Test]
+    public function buildPipelineThrowsForUnregisteredProcessor(): void
     {
         $this->expectException(ProcessorNotFoundException::class);
         $this->expectExceptionCode(ProcessorNotFoundException::NOT_REGISTERED);
@@ -183,7 +195,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->builder->buildPipeline('ctx', ['missing']);
     }
 
-    public function testBuildPipelineThrowsForUnregisteredContext(): void
+    #[Test]
+    public function buildPipelineThrowsForUnregisteredContext(): void
     {
         $this->expectException(ProcessorNotFoundException::class);
 
@@ -192,7 +205,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Immutability of Built Pipeline ──────────────────────────────
 
-    public function testBuildPipelineReturnsImmutablePipeline(): void
+    #[Test]
+    public function buildPipelineReturnsImmutablePipeline(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
 
@@ -205,7 +219,8 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Regression: shared state across builds (ARFA P1) ───────────
 
-    public function testConfiguredBuildsDoNotShareProcessorState(): void
+    #[Test]
+    public function configuredBuildsDoNotShareProcessorState(): void
     {
         $this->registry->register('validator', 'length', new StubConfigurableProcessor());
 
@@ -219,7 +234,8 @@ final class ProcessorBuilderTest extends TestCase
         $strict->process('hello');
     }
 
-    public function testBuildDoesNotMutateRegisteredPrototype(): void
+    #[Test]
+    public function buildDoesNotMutateRegisteredPrototype(): void
     {
         $prototype = new StubConfigurableProcessor();
         $this->registry->register('validator', 'length', $prototype);
@@ -251,7 +267,8 @@ final class ProcessorBuilderTest extends TestCase
      * @param array<int|string, mixed> $spec
      */
     #[DataProvider('malformedSpecProvider')]
-    public function testMalformedSpecEntryIsRejected(array $spec): void
+    #[Test]
+    public function malformedSpecEntryIsRejected(array $spec): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
 
@@ -261,7 +278,8 @@ final class ProcessorBuilderTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
-    public function testConfigurationWithIntegerKeysIsRejected(): void
+    #[Test]
+    public function configurationWithIntegerKeysIsRejected(): void
     {
         $this->registry->register('ctx', 'length', new StubConfigurableProcessor());
 
@@ -271,7 +289,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->builder->buildPipeline('ctx', ['length' => [3, 50]]);
     }
 
-    public function testEmptyConfigurationMeansEnabledWithDefaults(): void
+    #[Test]
+    public function emptyConfigurationMeansEnabledWithDefaults(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
 
@@ -280,7 +299,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame('x', $pipeline->process('  x  '));
     }
 
-    public function testARegisteredPipelineBuildsIntoAnotherAsOneStage(): void
+    #[Test]
+    public function ARegisteredPipelineBuildsIntoAnotherAsOneStage(): void
     {
         $this->registry->register('sanitizer', 'upper', StubProcessor::uppercase());
         $this->registry->register('sanitizer', 'normalize', new Pipeline([StubProcessor::trim(), StubProcessor::lowercase()]));

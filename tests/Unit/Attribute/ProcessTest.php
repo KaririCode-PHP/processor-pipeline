@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\ProcessorPipeline\Tests\Unit\Attribute;
 
 use KaririCode\ProcessorPipeline\Attribute\Process;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessTest extends TestCase
 {
-    public function testDefaultValues(): void
+    #[Test]
+    public function defaultValues(): void
     {
         $attribute = new Process();
 
@@ -17,7 +19,8 @@ final class ProcessTest extends TestCase
         $this->assertSame([], $attribute->messages);
     }
 
-    public function testConstructWithProcessors(): void
+    #[Test]
+    public function constructWithProcessors(): void
     {
         $attribute = new Process(
             processors: ['trim', 'email'],
@@ -27,7 +30,8 @@ final class ProcessTest extends TestCase
         $this->assertSame([], $attribute->messages);
     }
 
-    public function testConstructWithMessages(): void
+    #[Test]
+    public function constructWithMessages(): void
     {
         $attribute = new Process(
             processors: ['required'],
@@ -38,7 +42,8 @@ final class ProcessTest extends TestCase
         $this->assertSame(['required' => 'This field is required.'], $attribute->messages);
     }
 
-    public function testConstructWithConfiguredProcessors(): void
+    #[Test]
+    public function constructWithConfiguredProcessors(): void
     {
         $attribute = new Process(
             processors: [
@@ -51,7 +56,8 @@ final class ProcessTest extends TestCase
         $this->assertSame(['minLength' => 3, 'maxLength' => 50], $attribute->processors['length']);
     }
 
-    public function testAttributeIsReadableViaReflection(): void
+    #[Test]
+    public function attributeIsReadableViaReflection(): void
     {
         $class = new class {
             #[Process(
@@ -71,7 +77,8 @@ final class ProcessTest extends TestCase
         $this->assertSame(['email' => 'Invalid email.'], $instance->messages);
     }
 
-    public function testAttributeIsRepeatable(): void
+    #[Test]
+    public function attributeIsRepeatable(): void
     {
         $class = new class {
             #[Process(processors: ['trim'])]
@@ -91,7 +98,8 @@ final class ProcessTest extends TestCase
         $this->assertSame(['email'], $second->processors);
     }
 
-    public function testAttributeTargetsProperties(): void
+    #[Test]
+    public function attributeTargetsProperties(): void
     {
         $reflection = new \ReflectionClass(Process::class);
         $attributes = $reflection->getAttributes(\Attribute::class);

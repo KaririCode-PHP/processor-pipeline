@@ -249,8 +249,8 @@ use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
  * }
  *
  * assert($caught instanceof PipelineExecutionException);
- * assert($caught->context['stage'] === 1);
- * assert($caught->context['processor'] === EmailValidator::class);
+ * assert($caught->stageIndex === 1);
+ * assert($caught->processorName === EmailValidator::class);
  * assert($caught->getPrevious() instanceof \InvalidArgumentException);
  * assert($caught->getMessage() === '[PP_8520] Pipeline failed at stage 1 (processor: EmailValidator).');
  * assert($caught->getPrevious()->getMessage() === 'Invalid email.'); // the cause stays out of the message
@@ -280,12 +280,12 @@ use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
  * }
  *
  * assert($caught instanceof PipelineExecutionException);
- * assert($caught->context['stage'] === 1);
- * assert($caught->context['processor'] === Pipeline::class);
+ * assert($caught->stageIndex === 1);
+ * assert($caught->processorName === Pipeline::class);
  *
  * $nested = $caught->getPrevious();
  * assert($nested instanceof PipelineExecutionException);
- * assert($nested->context['processor'] === RequiredValidator::class);
+ * assert($nested->processorName === RequiredValidator::class);
  *
  * $root = $caught;
  * while ($root->getPrevious() !== null) {
@@ -782,14 +782,14 @@ final readonly class Pipeline implements \Countable, Processor
     public function process(mixed $input): mixed
     {
         // The Processor contract is `mixed → mixed`: pipeline state is untyped by design.
-        /** @psalm-suppress MixedAssignment */
+        /** @psalm-suppress MixedAssignment The Processor contract is mixed → mixed, and PHP cannot declare the type of a local variable (E-077). */
         $state = $input;
 
         foreach ($this->processors as $index => $processor) {
             $startedAt = $this->observer === null ? 0 : self::now();
 
             try {
-                /** @psalm-suppress MixedAssignment */
+                /** @psalm-suppress MixedAssignment The Processor contract is mixed → mixed, and PHP cannot declare the type of a local variable (E-077). */
                 $state = $processor->process($state);
             } catch (\Throwable $throwable) {
                 $processorClass = StageName::of($processor);

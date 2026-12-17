@@ -527,7 +527,7 @@ namespace KaririCode\ProcessorPipeline\Core\Result;
  *     $caught = $e;
  * }
  *
- * assert($caught?->context['processor'] === RequiredValidator::class); // channel 1
+ * assert($caught?->processorName === RequiredValidator::class); // channel 1
  * assert($results->errorCount === 1);                                  // channel 2
  * assert($results->executionTrace === [RequiredValidator::class]);     // EmailValidator never ran
  * ```

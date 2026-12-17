@@ -13,6 +13,7 @@ use KaririCode\ProcessorPipeline\ProcessorRegistry;
 use KaririCode\ProcessorPipeline\Tests\Support\StubConfigurableProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PipelineIntegrationTest extends TestCase
@@ -28,7 +29,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Full Lifecycle: Registry → Builder → Pipeline → Execution ───
 
-    public function testFullSanitizerPipeline(): void
+    #[Test]
+    public function fullSanitizerPipeline(): void
     {
         $this->registry
             ->register('sanitizer', 'trim', StubProcessor::trim())
@@ -46,7 +48,8 @@ final class PipelineIntegrationTest extends TestCase
         $this->assertSame('hello world!', $result);
     }
 
-    public function testFullConfiguredValidatorPipeline(): void
+    #[Test]
+    public function fullConfiguredValidatorPipeline(): void
     {
         $lengthValidator = new StubConfigurableProcessor();
 
@@ -70,7 +73,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Multi-Context Isolation ─────────────────────────────────────
 
-    public function testMultiContextProcessorsOperateIndependently(): void
+    #[Test]
+    public function multiContextProcessorsOperateIndependently(): void
     {
         // Same name, different contexts
         $this->registry->register('sanitizer', 'transform', StubProcessor::lowercase());
@@ -85,7 +89,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Pipeline Composition (ARFA P1 — Immutability) ───────────────
 
-    public function testPipelineCompositionProducesCorrectResults(): void
+    #[Test]
+    public function pipelineCompositionProducesCorrectResults(): void
     {
         $this->registry
             ->register('ctx', 'trim', StubProcessor::trim())
@@ -113,7 +118,8 @@ final class PipelineIntegrationTest extends TestCase
         $this->assertSame(1, $basePipeline->count());
     }
 
-    public function testPipelineMergingPreservesOrder(): void
+    #[Test]
+    public function pipelineMergingPreservesOrder(): void
     {
         $first = new Pipeline([
             StubProcessor::trim(),
@@ -131,7 +137,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Error Collection with ProcessorHandler ──────────────────────
 
-    public function testHandlerCollectsErrorsWithoutHalting(): void
+    #[Test]
+    public function handlerCollectsErrorsWithoutHalting(): void
     {
         $results = new ProcessingResultCollection();
 
@@ -167,7 +174,8 @@ final class PipelineIntegrationTest extends TestCase
         $this->assertCount(3, $results->executionTrace);
     }
 
-    public function testHandlerHaltsOnErrorWhenConfigured(): void
+    #[Test]
+    public function handlerHaltsOnErrorWhenConfigured(): void
     {
         $results = new ProcessingResultCollection();
 
@@ -196,7 +204,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Merge Results from Parallel Pipelines ───────────────────────
 
-    public function testMergeResultsFromParallelPipelines(): void
+    #[Test]
+    public function mergeResultsFromParallelPipelines(): void
     {
         $results1 = new ProcessingResultCollection();
         $results2 = new ProcessingResultCollection();
@@ -228,7 +237,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Selective Spec with Builder ─────────────────────────────────
 
-    public function testBuilderSelectiveSpecProducesCorrectPipeline(): void
+    #[Test]
+    public function builderSelectiveSpecProducesCorrectPipeline(): void
     {
         $this->registry
             ->register('ctx', 'trim', StubProcessor::trim())
@@ -249,7 +259,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Large Pipeline Stress ───────────────────────────────────────
 
-    public function testLargePipelineExecutesCorrectly(): void
+    #[Test]
+    public function largePipelineExecutesCorrectly(): void
     {
         $processors = [];
         for ($i = 0; $i < 100; $i++) {
@@ -265,7 +276,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Empty Processing ────────────────────────────────────────────
 
-    public function testEmptyPipelineFromBuilderProcessesCorrectly(): void
+    #[Test]
+    public function emptyPipelineFromBuilderProcessesCorrectly(): void
     {
         $pipeline = $this->builder->buildPipeline('ctx', []);
 
@@ -274,7 +286,8 @@ final class PipelineIntegrationTest extends TestCase
 
     // ── Registry Cleanup Doesn't Affect Built Pipelines ─────────────
 
-    public function testRegistryClearDoesNotAffectExistingPipelines(): void
+    #[Test]
+    public function registryClearDoesNotAffectExistingPipelines(): void
     {
         $this->registry->register('ctx', 'trim', StubProcessor::trim());
 

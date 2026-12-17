@@ -10,6 +10,7 @@ use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
 use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorHandlerTest extends TestCase
@@ -23,7 +24,8 @@ final class ProcessorHandlerTest extends TestCase
 
     // ── Successful Processing ───────────────────────────────────────
 
-    public function testProcessDelegatesToWrappedProcessor(): void
+    #[Test]
+    public function processDelegatesToWrappedProcessor(): void
     {
         $handler = new ProcessorHandler(
             processor: StubProcessor::uppercase(),
@@ -35,7 +37,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertSame('HELLO', $result);
     }
 
-    public function testProcessRecordsExecutionTrace(): void
+    #[Test]
+    public function processRecordsExecutionTrace(): void
     {
         $processor = StubProcessor::identity();
         $handler = new ProcessorHandler(
@@ -50,7 +53,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertSame($processor::class, $trace[0]);
     }
 
-    public function testProcessDoesNotRecordErrorOnSuccess(): void
+    #[Test]
+    public function processDoesNotRecordErrorOnSuccess(): void
     {
         $handler = new ProcessorHandler(
             processor: StubProcessor::identity(),
@@ -64,7 +68,8 @@ final class ProcessorHandlerTest extends TestCase
 
     // ── Error Handling (haltOnError = false) ────────────────────────
 
-    public function testProcessCatchesErrorAndReturnsInput(): void
+    #[Test]
+    public function processCatchesErrorAndReturnsInput(): void
     {
         $handler = new ProcessorHandler(
             processor: StubFailingProcessor::withMessage('boom'),
@@ -77,7 +82,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertSame('original', $result);
     }
 
-    public function testProcessRecordsErrorInCollection(): void
+    #[Test]
+    public function processRecordsErrorInCollection(): void
     {
         $handler = new ProcessorHandler(
             processor: StubFailingProcessor::withMessage('validation failed'),
@@ -95,7 +101,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertSame('validation failed', $errors[StubFailingProcessor::class][0]['message']);
     }
 
-    public function testProcessRecordsTraceEvenOnError(): void
+    #[Test]
+    public function processRecordsTraceEvenOnError(): void
     {
         $handler = new ProcessorHandler(
             processor: StubFailingProcessor::withMessage('fail'),
@@ -110,7 +117,8 @@ final class ProcessorHandlerTest extends TestCase
 
     // ── Error Handling (haltOnError = true) ──────────────────────────
 
-    public function testProcessReThrowsWhenHaltOnError(): void
+    #[Test]
+    public function processReThrowsWhenHaltOnError(): void
     {
         $handler = new ProcessorHandler(
             processor: StubFailingProcessor::withMessage('halt!'),
@@ -124,7 +132,8 @@ final class ProcessorHandlerTest extends TestCase
         $handler->process('input');
     }
 
-    public function testProcessRecordsErrorBeforeReThrow(): void
+    #[Test]
+    public function processRecordsErrorBeforeReThrow(): void
     {
         $handler = new ProcessorHandler(
             processor: StubFailingProcessor::withMessage('halt!'),
@@ -143,7 +152,8 @@ final class ProcessorHandlerTest extends TestCase
 
     // ── Multiple Handlers Sharing Collection ────────────────────────
 
-    public function testMultipleHandlersShareResultCollection(): void
+    #[Test]
+    public function multipleHandlersShareResultCollection(): void
     {
         $h1 = new ProcessorHandler(
             processor: StubProcessor::trim(),
@@ -165,7 +175,8 @@ final class ProcessorHandlerTest extends TestCase
 
     // ── Processor Interface Compliance ──────────────────────────────
 
-    public function testHandlerExposesTheWrappedProcessor(): void
+    #[Test]
+    public function handlerExposesTheWrappedProcessor(): void
     {
         $inner = StubProcessor::identity();
         $handler = new ProcessorHandler(processor: $inner, resultCollection: $this->results);
@@ -174,7 +185,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertSame($inner, $handler->innerProcessor());
     }
 
-    public function testHandlerImplementsProcessorInterface(): void
+    #[Test]
+    public function handlerImplementsProcessorInterface(): void
     {
         $handler = new ProcessorHandler(
             processor: StubProcessor::identity(),
@@ -184,7 +196,8 @@ final class ProcessorHandlerTest extends TestCase
         $this->assertInstanceOf(\KaririCode\Contract\Processor\Processor::class, $handler);
     }
 
-    public function testIdentityLooksThroughNestedDecorators(): void
+    #[Test]
+    public function identityLooksThroughNestedDecorators(): void
     {
         // Pipeline names stages after the innermost processor; the handler must agree.
         $failing = new class implements Processor {
@@ -215,7 +228,8 @@ final class ProcessorHandlerTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
-    public function testFailsClosedByDefault(): void
+    #[Test]
+    public function failsClosedByDefault(): void
     {
         // Spec V4.3.3 §8.3 / §18: a failure must not let later stages run on
         // unvalidated data unless the caller opts into collect-all mode.

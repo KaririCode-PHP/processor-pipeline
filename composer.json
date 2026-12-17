@@ -55,6 +55,7 @@
             "kcode run phpstan analyse -c phpstan-complexity.neon --no-progress --memory-limit=1G"
         ],
         "perf-audit": "kcode perf:audit",
+        "perf-cachegrind": "kcode --no-docker perf:cachegrind",
         "infection": "kcode run infection --threads=max --show-mutations",
         "security": [
             "@composer validate --strict",
@@ -85,7 +86,7 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.6.0"
+            "spec": "4.8.1"
         }
     },
     "config": {
