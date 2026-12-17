@@ -29,6 +29,11 @@ names and their code, and only their namespaces change.
 - Every method call, static call and `new` with three or more arguments
   in `src/` names them (§30): 4 calls.
 - The lock moves to kariricode/contract 2.16.0.
+- **Breaking for implementations:** a class that implements an interface
+  of the package keeps the parameter names the interface declares. The
+  package calls `PipelineObserver::stageFailed()` and
+  `PipelineObserver::stageSucceeded()` with named arguments (§30), and PHP
+  binds a named argument by the name the implementation gives.
 
 ### Added
 
