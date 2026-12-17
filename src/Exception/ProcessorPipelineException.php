@@ -45,6 +45,6 @@ abstract class ProcessorPipelineException extends \RuntimeException implements E
         public readonly array $context = [],
         ?\Throwable $previous = null,
     ) {
-        parent::__construct(\sprintf('[PP_%d] %s', $code, $text), $code, $previous);
+        parent::__construct(message: \sprintf('[PP_%d] %s', $code, $text), code: $code, previous: $previous);
     }
 }

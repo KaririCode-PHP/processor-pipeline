@@ -64,7 +64,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *   The `context` argument is a static namespace (e.g. 'validator'),
  *   not ARFA's adaptive context, which adapts behaviour at run time from
  *   metrics and history. Metrics for such an adapter are available via
- *   {@see \KaririCode\ProcessorPipeline\Observer\PipelineObserver}.
+ *   {@see \KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver}.
  *
  * P4 (Protocol Agnosticism):
  *   The registry stores Processor instances and nothing else; the same
@@ -613,7 +613,7 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  * @since     1.0.0
  *
  * @see \KaririCode\ProcessorPipeline\ProcessorBuilder      Pipeline construction
- * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline      Execution engine
+ * @see \KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline      Execution engine
  * @see \KaririCode\Contract\Processor\Processor             Processor contract
  * @see \KaririCode\Contract\Processor\ConfigurableProcessor Configurable contract
  *
@@ -788,7 +788,7 @@ final class ProcessorRegistry implements \Countable
      * {@see getProcessorNames()} when you need names as strings.
      *
      * ```php
-     * use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
+     * use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
      *
      * // Every sanitizer, in registration order: trim, lowercase, uppercase.
      * $everySanitizer = new Pipeline($registry->getByContext('sanitizer'));

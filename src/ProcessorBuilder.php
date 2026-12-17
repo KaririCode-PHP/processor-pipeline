@@ -6,9 +6,9 @@ namespace KaririCode\ProcessorPipeline;
 
 use KaririCode\Contract\Processor\ConfigurableProcessor;
 use KaririCode\Contract\Processor\Processor;
+use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
 use KaririCode\ProcessorPipeline\Exception\InvalidProcessorConfigurationException;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
 
 /**
  * Builds immutable pipelines from a declarative specification.
@@ -710,7 +710,7 @@ use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
  * @since     1.0.0
  *
  * @see \KaririCode\ProcessorPipeline\ProcessorRegistry      Processor source
- * @see \KaririCode\ProcessorPipeline\Pipeline\Pipeline      Built product
+ * @see \KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline      Built product
  * @see \KaririCode\Contract\Processor\ConfigurableProcessor Configuration
  *
  * @api
@@ -794,7 +794,7 @@ final readonly class ProcessorBuilder
 
             $processors[] = $configuration === []
                 ? $processor
-                : $this->configuredCopy($processor, $processorName, $configuration);
+                : $this->configuredCopy(processor: $processor, processorName: $processorName, configuration: $configuration);
         }
 
         return new Pipeline($processors);

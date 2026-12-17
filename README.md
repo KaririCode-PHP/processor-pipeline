@@ -147,9 +147,9 @@ To report every problem of a form at once, wrap the stages in
 its input through, so discard or re-check the output when there are errors:
 
 ```php
-use KaririCode\ProcessorPipeline\Handler\ProcessorHandler;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
-use KaririCode\ProcessorPipeline\Result\ProcessingResultCollection;
+use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
+use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
+use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
 
 $results = new ProcessingResultCollection();
 $form = new Pipeline([
@@ -171,7 +171,7 @@ A `PipelineObserver` receives each stage's index, name and duration in
 nanoseconds. Without an observer, the clock is never read.
 
 ```php
-use KaririCode\ProcessorPipeline\Observer\PipelineObserver;
+use KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver;
 
 final class StageTimer implements PipelineObserver
 {
@@ -243,12 +243,12 @@ delays capped.
 |---|---|
 | `src/ProcessorRegistry.php` | prototypes by context and name |
 | `src/ProcessorBuilder.php` | specification → pipeline, fail closed |
-| `src/Pipeline/Pipeline.php` | immutable ordered stages |
-| `src/Handler/ProcessorHandler.php` | records a stage failure; collect-all is opt-in |
-| `src/Handler/ProcessorDecorator.php` | exposes the wrapped processor for naming |
-| `src/Handler/StageName.php` | stage identity through decorators (internal) |
-| `src/Observer/PipelineObserver.php` | per-stage metrics |
-| `src/Result/ProcessingResultCollection.php` | errors, warnings and trace of one execution |
+| `src/Core/Pipeline/Pipeline.php` | immutable ordered stages |
+| `src/Core/Handler/ProcessorHandler.php` | records a stage failure; collect-all is opt-in |
+| `src/Core/Handler/ProcessorDecorator.php` | exposes the wrapped processor for naming |
+| `src/Core/Handler/StageName.php` | stage identity through decorators (internal) |
+| `src/Core/Observer/PipelineObserver.php` | per-stage metrics |
+| `src/Core/Result/ProcessingResultCollection.php` | errors, warnings and trace of one execution |
 | `src/Integration/*` | circuit breaker, rate limit and retry decorators |
 | `src/Attribute/Process.php` | specification carried by an attribute |
 | `src/Exception/*` | coded exceptions, one contract family each |
@@ -303,7 +303,7 @@ The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://githu
 Install `kcode` once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\ProcessorPipeline\Tests\Unit;
 
+use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
 use KaririCode\ProcessorPipeline\Exception\InvalidProcessorConfigurationException;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubConfigurableProcessor;
-use KaririCode\ProcessorPipeline\Tests\Stubs\StubProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubConfigurableProcessor;
+use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

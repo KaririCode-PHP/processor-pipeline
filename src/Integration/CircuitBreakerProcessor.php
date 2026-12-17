@@ -6,7 +6,7 @@ namespace KaririCode\ProcessorPipeline\Integration;
 
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Resilience\ManualCircuitBreaker;
-use KaririCode\ProcessorPipeline\Handler\ProcessorDecorator;
+use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
 
 /**
  * Runs a stage only when a circuit breaker admits the call, and reports

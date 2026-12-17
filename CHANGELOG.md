@@ -3,6 +3,39 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [4.0.0] - 2026-12-16
+
+The folders of `src/` follow the project structure of the KaririCode
+Specification (§31). No behaviour changes: the moved classes keep their
+names and their code, and only their namespaces change.
+
+### Changed
+
+- **Breaking:** only the roles of §31 stay at the top of `src/`
+  (`Contract`, `ValueObject`, `Core`, `Configuration`, `Exception`,
+  `Event`, `Integration`, `Provider`, plus `Enum` and `Attribute`); the
+  folders of the domain move under `Core/`. Update the imports:
+
+  | 3.x | 4.0 |
+  |---|---|
+  | `KaririCode\ProcessorPipeline\Handler\` | `KaririCode\ProcessorPipeline\Core\Handler\` |
+  | `KaririCode\ProcessorPipeline\Observer\` | `KaririCode\ProcessorPipeline\Core\Observer\` |
+  | `KaririCode\ProcessorPipeline\Pipeline\` | `KaririCode\ProcessorPipeline\Core\Pipeline\` |
+  | `KaririCode\ProcessorPipeline\Result\` | `KaririCode\ProcessorPipeline\Core\Result\` |
+
+- The tests mirror the new folders and `tests/` keeps only the three
+  suites of §31 with the prelude of the examples and the fixtures and
+  support they share (`Stubs` becomes `Support`).
+- Every method call, static call and `new` with three or more arguments
+  in `src/` names them (§30): 4 calls.
+- The lock moves to kariricode/contract 2.16.0.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31, and `NamedArgumentsTest.php` keeps the calls
+  to §30, on every run.
+
 ## [3.1.1] - 2026-12-16
 
 Declares KaririCode Specification 4.6.0. Nothing in the public API is
@@ -120,6 +153,7 @@ First ARFA 1.3 release; its documents call it V4.0.
 - `ProcessingResultCollection` has no processed data and no `toArray()`;
   `clear()` became `reset()`.
 
+[4.0.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v3.1.1...v4.0.0
 [3.1.1]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/KaririCode-PHP/processor-pipeline/compare/v2.0.0...v3.0.0
