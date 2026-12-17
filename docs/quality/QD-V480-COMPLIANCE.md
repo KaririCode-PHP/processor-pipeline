@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/processor-pipeline
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `ab9a7f0bce1c33553cc0848f831ee93ecedf3045`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `45f92ce1a62248f38b7fe27515bfb034dd35b16b`
+(2026-12-17), [run 50124544426](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/50124544426), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 4.1.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,7 +19,7 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 60 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 17 file(s) in 25 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 17 file(s) in 23 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4, E-078) | pipeline-process 5,357,096 (opcache) and 3,650,440 (jit), pipeline-build 3,363,692 (opcache) and 2,070,807 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline (local run; ADR-010) | pass |
 | Unit tests | `composer test` | every suite passes; failOn* set | 304 tests, 1005 assertions (277 unit, integration and documentation, 27 conformance); `composer security` reruns the 7 of the fail-closed group | pass |
 | Mutation | `composer infection` | MSI and covered MSI ≥ 80% | covered-code MSI 94%, mutation code coverage 100%, 9 escaped | pass |
@@ -30,13 +30,13 @@ the release.
 PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty.
 
 The warning of `kcode spec:check` says that kcode 1.9.0 checks against the
-manifest of Specification 4.8.0 while the component declares 4.8.1, a patch
+manifest of Specification 4.8.1 while the component declares 4.8.1, a patch
 that changes no rule (E-093).
 
 ## Reproduction
 
 CI repeats every row above but the instruction counts on each push to
-`main` (the local run). CI does not install Valgrind: `composer
+`main` ([run 50124544426](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/50124544426)). CI does not install Valgrind: `composer
 perf-cachegrind` runs where it is installed, against the baseline in
 `tools/quality/devkit-instructions.json` (PHP 8.4.28, OPcache with and
 without the JIT). On the same lanes, in one environment, the code of 4.0.0
