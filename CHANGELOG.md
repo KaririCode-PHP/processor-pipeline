@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [4.1.1] - 2026-12-20
+
+### Changed
+
+- SECURITY.md: private vulnerability reports go to security@kariricode.org,
+  and a "Policy boundaries" section states what the policy covers.
+  Documentation only; no runtime changes.
+
 ## [4.1.0] - 2026-12-17
 
 The package declares KaririCode Specification 4.8.1. Its failures keep their
