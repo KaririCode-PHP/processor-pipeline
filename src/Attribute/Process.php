@@ -23,6 +23,16 @@ use Attribute;
  * Usage
  * =====
  *
+ * Preconditions: Use on properties; processor specifications and error-key messages follow the builder grammar.
+ *
+ * Thread-safety: The attribute holds readonly configuration; downstream processor instances determine execution safety.
+ *
+ * Side effects: Construction stores metadata only and does not execute a stage.
+ *
+ * References: ADR-003; ADR-004; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Attribute\Process;
  *

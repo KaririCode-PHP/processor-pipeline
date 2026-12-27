@@ -70,6 +70,16 @@ namespace KaririCode\ProcessorPipeline\Core\Result;
  * ProcessorHandler are always strings; identifiers you pass yourself are
  * returned as array-key.
  *
+ * Preconditions: Use a fresh collection per execution; messages can contain sensitive values and must not be logged wholesale.
+ *
+ * Thread-safety: Mutable and deliberately not shared across overlapping executions.
+ *
+ * Side effects: Adds errors, warnings and trace entries; merge appends records and reset clears the collection.
+ *
+ * References: ADR-006; ADR-007; Specification §12
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
  * use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;

@@ -19,6 +19,16 @@ use KaririCode\Contract\Exception\Runtime;
  * `Runtime`, answered as a server fault; an edge that answers with the
  * family of the cause reads `getPrevious()` (ADR-010).
  *
+ * Preconditions: Pass the actual zero-based stage position, innermost processor identifier and caught cause.
+ *
+ * Thread-safety: Each failure owns its diagnostic context; nested causes remain inspectable.
+ *
+ * Side effects: Constructs a wrapper without copying the cause message into its public message.
+ *
+ * References: ADR-006; ADR-010; Specification §8.4
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
  *

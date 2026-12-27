@@ -28,6 +28,12 @@ use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
  * the breaker — the order Resilience4j applies, Retry(CircuitBreaker(
  * RateLimiter(call))).
  *
+ * Thread-safety: Concurrent safety is that of the processor, policy and waiter; the decorator does not serialize calls.
+ *
+ * References: ADR-008; Specification §24
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\Contract\Resilience\RetryPolicy;
  * use KaririCode\ProcessorPipeline\Integration\RetryingProcessor;

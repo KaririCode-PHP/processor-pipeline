@@ -23,6 +23,14 @@ use KaririCode\ProcessorPipeline\Exception\RateLimitExceededException;
  * Side effects: an allowed call consumes units in the limiter's store,
  * possibly shared across processes. A denial consumes nothing.
  *
+ * Preconditions: Choose a positive cost and an appropriate stable key (explicit tenant scope if required); the limiter decides admission.
+ *
+ * Thread-safety: Concurrent safety and atomic charging depend on the injected limiter; the wrapper does not serialize calls.
+ *
+ * References: ADR-008; Specification §24
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $limiter implements Contract\Resilience\RateLimiter
  * use KaririCode\ProcessorPipeline\Integration\RateLimitedProcessor;
@@ -31,6 +39,23 @@ use KaririCode\ProcessorPipeline\Exception\RateLimitExceededException;
  * ```
  *
  * @see \KaririCode\Contract\Resilience\RateLimiter kariricode/contract 2.10.0 (ADR-004)
+ *
+ * Executable demonstration using the repository in-memory test adapter:
+ *
+ * ```php
+ * use KaririCode\ProcessorPipeline\Integration\RateLimitedProcessor;
+ * use KaririCode\ProcessorPipeline\Tests\Support\Resilience\FakeRateLimiter;
+ * use KaririCode\ProcessorPipeline\Exception\RateLimitExceededException;
+ *
+ * $stage = new RateLimitedProcessor(new TrimProcessor(), new FakeRateLimiter(limit: 1), key: 'demo');
+ * assert($stage->process(' x ') === 'x');
+ * try {
+ *     $stage->process(' y ');
+ *     assert(false);
+ * } catch (RateLimitExceededException $denied) {
+ *     assert($denied->getCode() === RateLimitExceededException::LIMIT_REACHED);
+ * }
+ * ```
  *
  * @api
  */

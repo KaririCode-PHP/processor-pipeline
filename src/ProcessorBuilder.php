@@ -120,6 +120,16 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  * 6.1 List form
  * -------------
  *
+ * Preconditions: Entries must follow the documented list/map grammar; configured entries require configurable processors and string option keys.
+ *
+ * Thread-safety: The registry and configured processors must not be mutated concurrently; an isolated build does not change registered prototypes.
+ *
+ * Side effects: Build creates stages and invokes the registered configuration mechanism; it does not run the pipeline.
+ *
+ * References: ADR-003; ADR-005; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * $pipeline = $builder->buildPipeline('sanitizer', ['trim', 'lowercase']);
  *

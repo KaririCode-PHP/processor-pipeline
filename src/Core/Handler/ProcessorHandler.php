@@ -22,6 +22,14 @@ use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
  * error under ERROR_KEY with the processor's message. The collection is
  * shared state: one per execution (ProcessingResultCollection §12).
  *
+ * Preconditions: Use a fresh result collection per run. Opt into collect-all only when outputs are discarded or errors checked.
+ *
+ * Thread-safety: Do not share the mutable result collection between overlapping executions.
+ *
+ * References: ADR-006; ADR-007; Specification §8.3
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
  * use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
