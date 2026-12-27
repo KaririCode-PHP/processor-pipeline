@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [Unreleased]
+
+### Changed
+
+- Adopt the signed, admitted DevKit 1.14.0 and its first-party E-099
+  cognitive complexity checks, preserving the class 50 and function 15 ceilings.
+  Remove the abandoned engineering dependency.
+
 ## [4.1.1] - 2026-12-20
 
 ### Changed
