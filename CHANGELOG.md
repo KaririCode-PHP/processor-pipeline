@@ -5,6 +5,10 @@ Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
 ## [4.1.2] - Unreleased
 
+### Security
+
+- Record the maintainer-approved risk-based vulnerability remediation targets (ASVS 5.0 V15.1.1).
+
 ### Changed
 
 - Adopt the signed, admitted DevKit 1.14.0 and its first-party E-099

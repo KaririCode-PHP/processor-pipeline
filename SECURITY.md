@@ -59,3 +59,24 @@ a requirement and what stays with the application. Requirement texts:
 | V16.5.1 generic error messages | 2 | `PipelineExecutionException` does not copy the cause's message; the cause stays in `getPrevious()` | answer clients without exception messages | `ExceptionTest` |
 | V16.5.2 degrade when a resource fails | 2 | `CircuitBreakerProcessor` and `RetryingProcessor` over the contract ports | configure the breaker and the policy | `ResilienceDecoratorsTest` |
 | V16.5.3 fail closed | 2 | the pipeline stops at the first failing stage; `ProcessorHandler` rethrows unless `haltOnError: false` is passed | opt into collect-all mode only where later stages are safe on rejected values | group `fail-closed` |
+
+## Risk-based remediation targets
+
+For official supported releases, the maintainer applies these verified
+severity-based targets (ASVS 5.0 V15.1.1). The targets are calendar days
+from confirmed severity:
+
+| Priority | Triage and remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; remediation within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+Specification §24.6 remains binding, including acknowledgement, confidential
+handling, impact assessment, regression testing and coordinated disclosure.
+Where another approved policy imposes a stricter deadline, that deadline
+applies. A maintainer-approved exception must document the mitigating
+controls, reason, responsible owner and an expiry date; an expired exception
+requires renewed assessment. The target is a risk-based remediation
+objective, not a guarantee or a waiver of a failing security gate.
