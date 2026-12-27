@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
-## [Unreleased]
+## [4.1.2] - Unreleased
 
 ### Changed
 
