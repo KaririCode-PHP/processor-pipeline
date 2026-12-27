@@ -56,9 +56,7 @@ processors; this package assembles and runs them.
 
 ## Requirements
 
-Requires PHP 8.4 and `kariricode/contract` ^2.11. As of 2026-10-26,
-`kariricode/contract` 2.11.0 is not tagged, so the package installs once that
-tag exists (QD-V433 §5).
+Requires PHP ^8.4 and [`kariricode/contract`](https://github.com/KaririCode-PHP/contract) ^2.11. The minimum compatible 2.11.0 release is published; Composer resolves a compatible release. The repository's lock pins the version tested by its own quality gates.
 
 ## Installation
 
@@ -68,13 +66,21 @@ composer require kariricode/processor-pipeline
 
 ## Usage
 
+Suppose a customer enters an email address with surrounding whitespace. Build a two-stage pipeline that first trims the input and then validates the cleaned address. After Composer installation, save the entire example as `pipeline.php` in the project root and run `php -d zend.assertions=1 -d assert.exception=1 pipeline.php`. It uses only Processor Pipeline and its Contract dependency: no external service or optional integration is needed.
+
 ```php
+<?php
+
+declare(strict_types=1);
+
 namespace App;
 
 use InvalidArgumentException;
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\ProcessorBuilder;
 use KaririCode\ProcessorPipeline\ProcessorRegistry;
+
+require_once 'vendor/autoload.php';
 
 final class TrimProcessor implements Processor
 {
@@ -104,8 +110,12 @@ $builder = new ProcessorBuilder($registry);
 $pipeline = $builder->buildPipeline('sanitizer', ['trim'])
     ->withPipeline($builder->buildPipeline('validator', ['email']));
 
-assert($pipeline->process('  walmir@kariricode.org  ') === 'walmir@kariricode.org');
+$email = $pipeline->process('  ana@example.com  ');
+assert($email === 'ana@example.com');
+echo $email . PHP_EOL;
 ```
+
+The expected output is `ana@example.com`. The following sections reuse the processors and `$builder` defined above. The pipeline is immutable; combining pipelines creates a new one, without changing either original.
 
 ## Specification format
 
@@ -135,6 +145,7 @@ $pipeline = $builder->buildPipeline('sanitizer', ['trim'])
 
 try {
     $pipeline->process('  not-an-email ');
+    assert(false, 'Invalid input must be rejected.');
 } catch (PipelineExecutionException $e) {
     assert($e->getCode() === PipelineExecutionException::STAGE_FAILED);
     assert($e->stageIndex === 1);
@@ -292,7 +303,7 @@ class each ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). The historical [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) records measurements of version 4.1.0 on the identified CI revision. It is not a fresh admission result for a subsequent revision. Earlier records remain in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -305,7 +316,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). The one type tagged `@internal` is an implementation detail: other packages must not depend on it, and it may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
