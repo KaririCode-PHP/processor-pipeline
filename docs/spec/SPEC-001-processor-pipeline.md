@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Package | `kariricode/processor-pipeline` 3.1.0 (unreleased); 3.0.0 is the current release |
+| Package | `kariricode/processor-pipeline` 4.x |
 | Namespace | `KaririCode\ProcessorPipeline` |
 | Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only; the lock resolves 2.12.0) |
 | Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Spec 4.3.3 (`extra.kariricode`) |
