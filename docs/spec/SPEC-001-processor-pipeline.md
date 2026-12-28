@@ -123,7 +123,7 @@ The policy decides whether to retry and the delay; the decorator waits.
 ## 7. Quality
 
 Gates, measured values, escaped mutants and open items:
-[QD-V480-COMPLIANCE](../quality/QD-V480-COMPLIANCE.md); the records of
+[QD-V4110-COMPLIANCE](../quality/QD-V4110-COMPLIANCE.md); the records of
 earlier versions stay in [docs/quality](../quality).
 
 Validation runs this package on the request path, so two instruction lanes

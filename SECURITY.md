@@ -13,6 +13,10 @@ service level, or any additional warranty. It does not change the applicable
 license, separate written agreements, or rights and obligations under
 applicable law. This policy is not permission to test any system.
 
+## Supported versions
+
+Supported version: the latest 4.x release.
+
 ## Reporting a vulnerability
 
 Report vulnerabilities privately to [security@kariricode.org](mailto:security@kariricode.org). Do not open a
