@@ -11,7 +11,7 @@ use KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 
 /**
- * Immutable, observable, sequential processor pipeline.
+ * Runs the steps that clean, check and convert a value in one fixed order, and says which step failed.
  *
  * Contents
  * ========

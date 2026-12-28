@@ -58,7 +58,7 @@ decide which ones run.
 | Choose the steps in configuration, per tenant or per import | the registry and the builder | [Specification format](#specification-format) |
 | Declare the steps on the property they apply to | the `#[Process]` attribute, read by your code | [Specification format](#specification-format) |
 | Stop at the first failure and know the step | the default behaviour | [Handling failures](#handling-failures) |
-| Report every error of a form at once | the collect-all handler | [Handling failures](#handling-failures) |
+| Report every error of a form at once | the collect-all handler, one collection per field | [Handling failures](#handling-failures) |
 | Measure each step | an observer | [Metrics](#metrics) |
 | Call an unstable or limited API in a step | the retry, circuit breaker and rate limit decorators | [Resilience](#resilience) |
 
@@ -242,6 +242,9 @@ assert(array_keys($results->errors) === [EmailValidator::class]);
 ```
 
 Without `haltOnError: false`, the handler records the failure and rethrows it.
+Errors are grouped by the class of the step, not by field. For a form, run each
+field with its own collection, as section 9.3 of the reference of
+[`ProcessingResultCollection`](src/Core/Result/ProcessingResultCollection.php) shows.
 The collection keeps the message of each exception as the step wrote it, so a step
 that puts the value in its message puts it there too.
 

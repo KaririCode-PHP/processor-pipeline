@@ -7,11 +7,13 @@ namespace KaririCode\ProcessorPipeline\Attribute;
 use Attribute;
 
 /**
- * Marks a class property for pipeline processing.
+ * Keeps the steps that clean and check a field next to the field itself.
  *
  * Apply this attribute to properties that should be processed through a
- * specific set of processors. The attribute is consumed by
- * {@see \KaririCode\PropertyInspector\AttributeAnalyzer} at runtime.
+ * specific set of processors. Nothing in this package reads it: the
+ * application reads `$processors` by reflection and gives them to
+ * {@see \KaririCode\ProcessorPipeline\ProcessorBuilder::buildPipeline()}.
+ * `$messages` is kept for the code that reads the attribute.
  *
  * ARFA 1.3 Compliance
  * ===================

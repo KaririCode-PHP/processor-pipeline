@@ -8,7 +8,7 @@ use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 
 /**
- * Context-namespaced registry of processor prototypes.
+ * Holds, under a context and a name, the only steps that a specification may run.
  *
  * Contents
  * ========

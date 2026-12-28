@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\ProcessorPipeline\Core\Result;
 
 /**
- * Mutable accumulator for the errors, warnings and execution trace of a run.
+ * Keeps every error and warning of a run, so an application can report all of them in one answer.
  *
  * Contents
  * ========

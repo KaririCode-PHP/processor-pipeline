@@ -11,7 +11,7 @@ use KaririCode\ProcessorPipeline\Exception\InvalidProcessorConfigurationExceptio
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 
 /**
- * Builds immutable pipelines from a declarative specification.
+ * Lets configuration or an attribute choose the steps of a pipeline, and refuses a malformed choice.
  *
  * Contents
  * ========
