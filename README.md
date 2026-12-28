@@ -314,6 +314,11 @@ Inside a pipeline, each of these reaches the caller as the `getPrevious()` of th
 policy. The default retry wait blocks the process; on PHP-FPM keep attempts few and
 delays capped, or pass your own `wait`.
 
+In this order the breaker sees a rate-limit denial as a failed call. When several
+tenants share one breaker, a tenant over its limit can open the circuit for all of
+them: tell the breaker to ignore `RateLimitExceededException`
+(`ignoredExceptions` in kariricode/circuit-breaker), or use one breaker per tenant.
+
 ## Limits
 
 - Stages run one after the other in the calling process: there are no branches, no parallel stages and no resuming after a crash.

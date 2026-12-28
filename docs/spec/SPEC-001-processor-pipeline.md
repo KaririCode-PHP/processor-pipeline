@@ -4,10 +4,10 @@
 |---|---|
 | Package | `kariricode/processor-pipeline` 4.x |
 | Namespace | `KaririCode\ProcessorPipeline` |
-| Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only; the lock resolves 2.12.0) |
-| Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Spec 4.3.3 (`extra.kariricode`) |
+| Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only) |
+| Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Spec 4.8.1 (`extra.kariricode`) |
 | Error codes | 8500–8599 |
-| Quality record | [QD-V433-COMPLIANCE](../quality/QD-V433-COMPLIANCE.md) — PASS |
+| Quality records | [docs/quality](../quality), one per release |
 
 ## 1. Scope
 
@@ -180,7 +180,7 @@ rules of §17 and §18, the exception families and the code block.
 | `kariricode/event-dispatcher` | its `ProcessorPipelineBridge` takes any `Processor`, so a `Pipeline` goes in directly from 3.1.0 |
 | `kariricode/circuit-breaker`, `kariricode/rate-limiter` | implement the ports the decorators use; no direct dependency |
 | `kariricode/observability` | its `TracingProcessor` and `MetricsProcessor` should implement `ProcessorDecorator`; that interface should move to the contract (QD §5) |
-| `kariricode/validator` | its `ProcessorBridge` does not implement `Processor` and changes the data shape, so it cannot be a stage (to be fixed there) |
+| `kariricode/validator` | its `ValidationProcessor` implements `Processor`: a stage that passes valid input through and throws otherwise |
 
 ## 10. References
 

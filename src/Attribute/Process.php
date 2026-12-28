@@ -25,7 +25,7 @@ use Attribute;
  * Usage
  * =====
  *
- * Preconditions: Use on properties; processor specifications and error-key messages follow the builder grammar.
+ * Preconditions: Use on properties; `$processors` follows the builder grammar, `$messages` has no format of its own.
  *
  * Thread-safety: The attribute holds readonly configuration; downstream processor instances determine execution safety.
  *
