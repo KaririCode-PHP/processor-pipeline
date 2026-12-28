@@ -5,7 +5,7 @@
 | Package | `kariricode/processor-pipeline` 4.x |
 | Namespace | `KaririCode\ProcessorPipeline` |
 | Requires | PHP ^8.4; `kariricode/contract` ^2.11 (interfaces only) |
-| Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Spec 4.8.1 (`extra.kariricode`) |
+| Conformance | ARFA 1.3 level 1; OWASP ASVS 5.0 level 2; KaririCode Specification 4.11.0 (`extra.kariricode`) |
 | Error codes | 8500–8599 |
 | Quality records | [docs/quality](../quality), one per release |
 

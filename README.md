@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Immutable, observable processor pipelines with a fail-closed builder, per-stage metrics and resilience decorators.
 
@@ -386,11 +386,11 @@ class each ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 
@@ -400,7 +400,7 @@ are in [docs/quality](docs/quality).
 
 ## Compatibility
 
-The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). The one type tagged `@internal` is an implementation detail: other packages must not depend on it, and it may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 16 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). The one type tagged `@internal` is an implementation detail: other packages must not depend on it, and it may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -424,7 +424,7 @@ keeps the speed of `Pipeline::process()` and `ProcessorBuilder::buildPipeline()`
 it counts the instructions of the lanes in [tools/quality](tools/quality), with
 OPcache and with the JIT, and fails when one grows more than 1% over the
 baseline committed in `tools/quality/devkit-instructions.json` (KaririCode
-Specification 4.8.1 §13.4; [ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
+Specification 4.11.0 §13.4; [ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Documentation
 

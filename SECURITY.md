@@ -33,7 +33,7 @@ the failures it reports and the waits it performs.
 | Retries with blocking waits | exhausting PHP-FPM workers | the policy bounds attempts; delays should stay capped (RetryingProcessor) |
 | Rate-limit keys (IP addresses, tenant ids) | disclosure through errors | never copied into messages or context (RateLimitExceededException) |
 | Serialized result collections | object injection on `unserialize()` | only between trusted processes, with `allowed_classes` (ProcessingResultCollection §21) |
-| Dependencies and CI | supply-chain compromise | one runtime dependency (kariricode/contract, interfaces only); CI actions pinned by commit SHA; `composer audit` in `composer check`, and an SBOM from `composer sbom`, which CI runs (Spec V4.3.3 §32) |
+| Dependencies and CI | supply-chain compromise | one runtime dependency (kariricode/contract, interfaces only); CI actions pinned by commit SHA; `composer audit` in `composer check`, and an SBOM from `composer sbom`, which CI runs (Spec V4.11.0 §32) |
 
 ## Verification level
 

@@ -25,6 +25,7 @@ The package overview and usage guide is the root [README](../README.md).
 
 ## Quality
 
+- [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) — gate results of 4.1.2 against Specification 4.11.0
 - [QD-V4103-COMPLIANCE](quality/QD-V4103-COMPLIANCE.md) — gates and measured values of 4.1.2
 - [DevKit 1.14.0 baseline](quality/DEVKIT-1140-BASELINE.md) — the instruction counts measured when the toolchain changed
 - [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) — gates and measured values of 4.1.0 (Specification 4.8.1)
