@@ -30,6 +30,16 @@ namespace KaririCode\ProcessorPipeline\Core\Observer;
  * Usage
  * =====
  *
+ * Preconditions: Stage indexes are zero-based, durations nanoseconds, and callbacks must not throw.
+ *
+ * Thread-safety: Implementations own their synchronization and must be safe for the intended execution scope.
+ *
+ * Side effects: Callbacks may record metrics; a throwing observer aborts the pipeline.
+ *
+ * References: ADR-006; ARFA 1.3 P5
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver;
  *

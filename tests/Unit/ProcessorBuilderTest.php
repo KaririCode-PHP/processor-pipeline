@@ -13,6 +13,7 @@ use KaririCode\ProcessorPipeline\ProcessorRegistry;
 use KaririCode\ProcessorPipeline\Tests\Support\StubConfigurableProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -112,7 +113,7 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame([], $configurable->lastConfig);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
+    #[Group('fail-closed')]
     #[Test]
     public function buildPipelineThrowsWhenConfiguringNonConfigurableProcessor(): void
     {
@@ -165,7 +166,7 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Unknown Format Handling ─────────────────────────────────────
 
-    #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
+    #[Group('fail-closed')]
     #[Test]
     public function unknownFormatFailsTheBuildInsteadOfDroppingTheEntry(): void
     {
@@ -186,6 +187,7 @@ final class ProcessorBuilderTest extends TestCase
 
     // ── Error Cases ─────────────────────────────────────────────────
 
+    #[Group('fail-closed')]
     #[Test]
     public function buildPipelineThrowsForUnregisteredProcessor(): void
     {
@@ -267,6 +269,7 @@ final class ProcessorBuilderTest extends TestCase
      * @param array<int|string, mixed> $spec
      */
     #[DataProvider('malformedSpecProvider')]
+    #[Group('fail-closed')]
     #[Test]
     public function malformedSpecEntryIsRejected(array $spec): void
     {
@@ -277,7 +280,7 @@ final class ProcessorBuilderTest extends TestCase
         $this->builder->buildPipeline('ctx', $spec);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
+    #[Group('fail-closed')]
     #[Test]
     public function configurationWithIntegerKeysIsRejected(): void
     {

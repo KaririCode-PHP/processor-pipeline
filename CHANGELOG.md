@@ -3,6 +3,33 @@
 All notable changes to this project are documented here. The format follows
 Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
+## [Unreleased]
+
+## [4.1.2] - 2026-12-28
+
+### Security
+
+- Record the maintainer-approved risk-based vulnerability remediation targets (ASVS 5.0 V15.1.1).
+
+### Changed
+
+- Adopt DevKit 1.15.0 and its first-party E-099
+  cognitive complexity checks, preserving the class 50 and function 15 ceilings.
+  Remove the abandoned engineering dependency.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README now opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101).
+- The reference of `#[Process]` says that nothing in this package reads the
+  attribute: your code reads it and gives its processors to the builder.
+- The reference of each public type states its preconditions, thread-safety and
+  side effects.
+- No runtime changes.
+
 ## [4.1.1] - 2026-12-20
 
 ### Changed

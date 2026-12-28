@@ -13,6 +13,10 @@ service level, or any additional warranty. It does not change the applicable
 license, separate written agreements, or rights and obligations under
 applicable law. This policy is not permission to test any system.
 
+## Supported versions
+
+Supported version: the latest 4.x release.
+
 ## Reporting a vulnerability
 
 Report vulnerabilities privately to [security@kariricode.org](mailto:security@kariricode.org). Do not open a
@@ -28,12 +32,12 @@ the failures it reports and the waits it performs.
 |---|---|---|
 | Specifications built from external input (JSON, admin UI, tenant settings) | invoking code the operator did not intend | the registry is an allowlist; the builder rejects every malformed entry (ADR-003, ProcessorRegistry §16) |
 | A processor that rejects input | later stages running on the rejected value | `ProcessorHandler` fails closed by default; collect-all mode is explicit (ADR-007) |
-| Exception messages | user input or secrets reaching logs and responses | messages hold codes, stage indexes and class names only; caller values stay in `$context` (ADR-007) |
+| Exception messages | user input or secrets reaching logs and responses | messages hold codes, stage indexes and class names only; caller values stay in `$context` (ADR-007). PHP puts the file path in the name of an anonymous class, so use named classes as stages |
 | Messages in a result collection | personal data reaching logs | documented practice: log identities, keys and counts, not messages (ProcessingResultCollection §21) |
 | Retries with blocking waits | exhausting PHP-FPM workers | the policy bounds attempts; delays should stay capped (RetryingProcessor) |
 | Rate-limit keys (IP addresses, tenant ids) | disclosure through errors | never copied into messages or context (RateLimitExceededException) |
 | Serialized result collections | object injection on `unserialize()` | only between trusted processes, with `allowed_classes` (ProcessingResultCollection §21) |
-| Dependencies and CI | supply-chain compromise | one runtime dependency (kariricode/contract, interfaces only); CI actions pinned by commit SHA; SBOM and `composer audit` in `composer check` (Spec V4.3.3 §32) |
+| Dependencies and CI | supply-chain compromise | one runtime dependency (kariricode/contract, interfaces only); CI actions pinned by commit SHA; `composer audit` in `composer check`, and an SBOM from `composer sbom`, which CI runs (Spec V4.11.0 §32) |
 
 ## Verification level
 
@@ -58,4 +62,25 @@ a requirement and what stays with the application. Requirement texts:
 | V16.2.5 sensitive data in logs | 2 | exception messages hold codes, stage indexes and class names; caller values and rate-limit keys stay out | log identities, keys and counts from result collections, not messages | `ExceptionTest`, `ExceptionFamiliesTest` |
 | V16.5.1 generic error messages | 2 | `PipelineExecutionException` does not copy the cause's message; the cause stays in `getPrevious()` | answer clients without exception messages | `ExceptionTest` |
 | V16.5.2 degrade when a resource fails | 2 | `CircuitBreakerProcessor` and `RetryingProcessor` over the contract ports | configure the breaker and the policy | `ResilienceDecoratorsTest` |
-| V16.5.3 fail closed | 2 | the pipeline stops at the first failing stage; `ProcessorHandler` rethrows unless `haltOnError: false` is passed | opt into collect-all mode only where later stages are safe on rejected values | group `fail-closed` |
+| V16.5.3 fail closed | 2 | the pipeline stops at the first failing stage; `ProcessorHandler` rethrows unless `haltOnError: false` is passed | opt into collect-all mode only where later stages are safe on rejected values | group `fail-closed` (the handler), `PipelineTest` (the pipeline) |
+
+## Risk-based remediation targets
+
+For official supported releases, the maintainer applies these verified
+severity-based targets (ASVS 5.0 V15.1.1). The targets are calendar days
+from confirmed severity:
+
+| Priority | Triage and remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; remediation within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+Specification §24.6 remains binding, including acknowledgement, confidential
+handling, impact assessment, regression testing and coordinated disclosure.
+Where another approved policy imposes a stricter deadline, that deadline
+applies. A maintainer-approved exception must document the mitigating
+controls, reason, responsible owner and an expiry date; an expired exception
+requires renewed assessment. The target is a risk-based remediation
+objective, not a guarantee or a waiver of a failing security gate.

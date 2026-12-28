@@ -11,7 +11,7 @@ use KaririCode\ProcessorPipeline\Core\Observer\PipelineObserver;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 
 /**
- * Immutable, observable, sequential processor pipeline.
+ * Runs the steps that clean, check and convert a value in one fixed order, and says which step failed.
  *
  * Contents
  * ========
@@ -144,6 +144,16 @@ use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
  *
  * 6.1 Build from a specification (preferred)
  * ------------------------------------------
+ *
+ * Preconditions: Supply stages in execution order and an observer that does not throw; inner processors own the data contract.
+ *
+ * Thread-safety: The stage list is immutable, not the enclosed processors; sharing requires safe inner processors and observers.
+ *
+ * Side effects: Executes stages synchronously; notifies the observer when configured and stops on a thrown stage failure.
+ *
+ * References: ADR-001; ADR-006; ADR-007; SPEC-001
+ *
+ * Example:
  *
  * ```php
  * $pipeline = $builder->buildPipeline('sanitizer', ['trim', 'lowercase']);

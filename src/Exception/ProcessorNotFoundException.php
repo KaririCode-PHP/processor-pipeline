@@ -19,6 +19,16 @@ use KaririCode\Contract\Exception\NotFound;
  * `Category::of()` of kariricode/exception reads `Configuration` first
  * (ADR-010).
  *
+ * Preconditions: Use forNameInContext for the absent registration, preserving the requested name and context.
+ *
+ * Thread-safety: Each exception pertains to a single lookup; no registry state changes.
+ *
+ * Side effects: Does not register or load a processor; diagnostic identifiers are available to the caller.
+ *
+ * References: ADR-002; ADR-010; Specification §8.4
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\Contract\Exception\Configuration;
  *

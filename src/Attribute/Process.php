@@ -7,11 +7,13 @@ namespace KaririCode\ProcessorPipeline\Attribute;
 use Attribute;
 
 /**
- * Marks a class property for pipeline processing.
+ * Keeps the steps that clean and check a field next to the field itself.
  *
  * Apply this attribute to properties that should be processed through a
- * specific set of processors. The attribute is consumed by
- * {@see \KaririCode\PropertyInspector\AttributeAnalyzer} at runtime.
+ * specific set of processors. Nothing in this package reads it: the
+ * application reads `$processors` by reflection and gives them to
+ * {@see \KaririCode\ProcessorPipeline\ProcessorBuilder::buildPipeline()}.
+ * `$messages` is kept for the code that reads the attribute.
  *
  * ARFA 1.3 Compliance
  * ===================
@@ -22,6 +24,16 @@ use Attribute;
  *
  * Usage
  * =====
+ *
+ * Preconditions: Use on properties; `$processors` follows the builder grammar, `$messages` has no format of its own.
+ *
+ * Thread-safety: The attribute holds readonly configuration; downstream processor instances determine execution safety.
+ *
+ * Side effects: Construction stores metadata only and does not execute a stage.
+ *
+ * References: ADR-003; ADR-004; SPEC-001
+ *
+ * Example:
  *
  * ```php
  * use KaririCode\ProcessorPipeline\Attribute\Process;

@@ -11,6 +11,7 @@ use KaririCode\ProcessorPipeline\Core\Result\ProcessingResultCollection;
 use KaririCode\ProcessorPipeline\Exception\PipelineExecutionException;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -111,6 +112,7 @@ final class PipelineTest extends TestCase
 
     // ── Execution Errors ────────────────────────────────────────────
 
+    #[Group('fail-closed')]
     #[Test]
     public function processWrapsExceptionInPipelineExecutionException(): void
     {
@@ -186,6 +188,7 @@ final class PipelineTest extends TestCase
         }
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function processReportsCorrectStageIndex(): void
     {
@@ -357,6 +360,7 @@ final class PipelineTest extends TestCase
         $this->assertCount(5, $outer->withPipeline($inner), 'withPipeline() flattens instead');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function ANestedPipelineFailureChainsBothStages(): void
     {

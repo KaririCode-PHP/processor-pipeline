@@ -25,6 +25,16 @@ use KaririCode\Contract\Processor\Processor;
  * Usage
  * =====
  *
+ * Preconditions: innerProcessor must identify the actual delegated stage; do not create cyclic decorator chains.
+ *
+ * Thread-safety: Sharing follows the semantics of the enclosed processor and decorator state.
+ *
+ * Side effects: The interface itself has no effect; implementations expose their own processing effects.
+ *
+ * References: ADR-006; ADR-008; ARFA 1.3 P5
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\Contract\Processor\Processor;
  * use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;

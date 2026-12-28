@@ -14,6 +14,16 @@ use KaririCode\Contract\Exception\Configuration;
  * name is a typed property, never part of the message. The class carries
  * three codes until 5.0.0 gives each rule a class of its own (ADR-010).
  *
+ * Preconditions: Choose the named constructor that matches the rejected entry, non-string option key or non-configurable processor.
+ *
+ * Thread-safety: Each instance describes its own failed build; no shared mutable state is consulted.
+ *
+ * Side effects: Records structured identifiers and a fixed diagnostic message; does not execute any rejected processor.
+ *
+ * References: ADR-003; ADR-010; Specification §8.4
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ProcessorPipeline\Exception\InvalidProcessorConfigurationException;
  *

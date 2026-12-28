@@ -22,6 +22,14 @@ use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
  * breaker's state — possibly a shared store such as Redis. Thread-safety and
  * cross-process behaviour are the breaker's (kariricode/circuit-breaker).
  *
+ * Preconditions: Supply a manual breaker that acquires and settles permits; the processor may throw.
+ *
+ * Thread-safety: Sharing is safe only to the extent supported by the breaker and processor implementations.
+ *
+ * References: ADR-008; Specification §24
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $breaker implements Contract\Resilience\ManualCircuitBreaker
  * use KaririCode\ProcessorPipeline\Integration\CircuitBreakerProcessor;
@@ -32,6 +40,18 @@ use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
  *
  * @see \KaririCode\Contract\Resilience\ManualCircuitBreaker kariricode/contract 2.10.0 (ADR-004)
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
+ *
+ * Executable demonstration using the repository in-memory test adapter:
+ *
+ * ```php
+ * use KaririCode\ProcessorPipeline\Integration\CircuitBreakerProcessor;
+ * use KaririCode\ProcessorPipeline\Tests\Support\Resilience\FakeCircuitBreaker;
+ *
+ * $breaker = new FakeCircuitBreaker();
+ * $stage = new CircuitBreakerProcessor(new TrimProcessor(), $breaker);
+ * assert($stage->process(' x ') === 'x');
+ * assert($breaker->log === ['acquire', 'success']);
+ * ```
  *
  * @api
  */

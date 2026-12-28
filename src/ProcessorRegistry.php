@@ -8,7 +8,7 @@ use KaririCode\Contract\Processor\Processor;
 use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
 
 /**
- * Context-namespaced registry of processor prototypes.
+ * Holds, under a context and a name, the only steps that a specification may run.
  *
  * Contents
  * ========
@@ -115,6 +115,16 @@ use KaririCode\ProcessorPipeline\Exception\ProcessorNotFoundException;
  *
  * 6.1 Register and build
  * ----------------------
+ *
+ * Preconditions: Register a processor under an explicit context and name before get/build; find is the nullable alternative.
+ *
+ * Thread-safety: Mutable registry; finish registration before sharing and do not mutate it during a build or run.
+ *
+ * Side effects: Registration, removal and clear change the registry; lookup does not execute processors.
+ *
+ * References: ADR-002; ADR-005; SPEC-001
+ *
+ * Example:
  *
  * ```php
  * use KaririCode\ProcessorPipeline\ProcessorBuilder;

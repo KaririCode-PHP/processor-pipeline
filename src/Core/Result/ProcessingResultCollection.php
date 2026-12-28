@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\ProcessorPipeline\Core\Result;
 
 /**
- * Mutable accumulator for the errors, warnings and execution trace of a run.
+ * Keeps every error and warning of a run, so an application can report all of them in one answer.
  *
  * Contents
  * ========
@@ -69,6 +69,16 @@ namespace KaririCode\ProcessorPipeline\Core\Result;
  * as the int 0. Class names never look numeric, so keys written by
  * ProcessorHandler are always strings; identifiers you pass yourself are
  * returned as array-key.
+ *
+ * Preconditions: Use a fresh collection per execution; messages can contain sensitive values and must not be logged wholesale.
+ *
+ * Thread-safety: Mutable and deliberately not shared across overlapping executions.
+ *
+ * Side effects: Adds errors, warnings and trace entries; merge appends records and reset clears the collection.
+ *
+ * References: ADR-006; ADR-007; Specification §12
+ *
+ * Example:
  *
  * ```php
  * use KaririCode\ProcessorPipeline\Core\Handler\ProcessorHandler;
