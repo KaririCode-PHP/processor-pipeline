@@ -87,6 +87,36 @@ diagnostics and adapters; application-dependent fragments remain labelled.
 No runtime statement changed. The independent reviewer must still determine
 whether all domain-semantic member documentation satisfies §17.1.
 
+## Default wait mutation follow-up
+
+The onboarding successor's runtime was unchanged; its exact hosted run
+[52146328761](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/52146328761)
+reproduced 151 direct kills, nine escapes and one timeout. A test-only
+follow-up now exercises the default retry wait at 1, 999 and 1000 ms. The
+test intercepts the sleep boundary in a separate PHP process, without a
+wall-clock timing assertion or any change to production code.
+
+Local DevKit 1.14.0 on PHP 8.4.29, with the committed runtime and toolchain
+locks, passed style, PHPStan, serial Psalm and all 308 tests / 1017
+assertions. Infection generated 161 mutants: 157 direct kills, three
+equivalent escapes, one timeout, no errors; covered MSI 98.14%, mutation
+coverage 100%. The unchanged thresholds remain 80%. All six previously
+escaped arithmetic mutations of the default wait conversion are now
+directly killed.
+
+The remaining equivalent mutants change the unused zero sentinel to
+minus or plus one when no observer is attached, or call
+`time_nanosleep(0, 0)` instead of returning immediately. The timeout is
+the `ReturnRemoval` mutation of
+`RetryingProcessor::process()` (the return of the inner processor,
+mutation ID `ef5373da34a2d230158a1bc9ac4d4ec8` in this run): removing
+that return makes the unconditional retry loop unable to terminate on
+success. This is a timeout, not a direct test kill.
+
+The follow-up does not transfer a predecessor's G6 receipt or claim
+admission of the new revision. Fresh hosted CI and exact revision-bound
+security evidence remain required.
+
 ## Remaining review
 
 ADR-010 schedules four public exception constructors and the separation of codes 8510, 8511 and 8512 for 5.0.0. The existing exact inventory is unchanged. G5 full disposition and independent G3 remain open.

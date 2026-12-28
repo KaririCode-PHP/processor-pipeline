@@ -20,6 +20,8 @@ use KaririCode\ProcessorPipeline\Tests\Support\Resilience\FakeRetryPolicy;
 use KaririCode\ProcessorPipeline\Tests\Support\StubFailingProcessor;
 use KaririCode\ProcessorPipeline\Tests\Support\StubProcessor;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -188,6 +190,25 @@ final class ResilienceDecoratorsTest extends TestCase
 
         $this->assertSame('ok:x', $stage->process('x'));
         $this->assertGreaterThanOrEqual(2_000_000, hrtime(true) - $started);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function defaultWaitSplitsMillisecondsAtSecondBoundaries(): void
+    {
+        require __DIR__ . '/../../Support/Resilience/nanosleep-probe.php';
+
+        foreach ([[999, '0:999000000'], [1000, '1:0'], [1, '0:1000000']] as [$delay, $expected]) {
+            $stage = new RetryingProcessor(new FlakyProcessor(failures: 1), new FakeRetryPolicy(maxAttempts: 2, delay: $delay));
+
+            try {
+                $stage->process('x');
+                $this->fail('expected the default wait to pass the converted delay to the sleep boundary');
+            } catch (\UnexpectedValueException $observed) {
+                $this->assertSame($expected, $observed->getMessage());
+            }
+        }
     }
 
     #[Test]
