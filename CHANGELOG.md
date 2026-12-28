@@ -15,6 +15,11 @@ Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
   cognitive complexity checks, preserving the class 50 and function 15 ceilings.
   Remove the abandoned engineering dependency.
 
+### Documentation
+
+- The README now opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101).
+
 ## [4.1.1] - 2026-12-20
 
 ### Changed

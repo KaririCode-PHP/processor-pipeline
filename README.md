@@ -10,13 +10,20 @@
 
 Immutable, observable processor pipelines with a fail-closed builder, per-stage metrics and resilience decorators.
 
-Ordered, immutable processing pipelines built from a declarative
-specification. Validator, sanitizer and transformer components register their
-processors; this package assembles and runs them.
+A form field, an imported row or an API answer passes through several small steps:
+clean, check, convert, enrich. Written by hand, the steps end up in one method that
+no other code reuses, and a failure does not say which step it came from. This
+library runs small processors in order, as one object that you build once and reuse.
+
+Use it to clean and validate request data, report every error of a form in one
+answer, let configuration choose the steps of an import, or call an external API
+behind a retry, a rate limit and a circuit breaker. It runs in the calling process:
+no framework and no running service.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -39,24 +46,64 @@ processors; this package assembles and runs them.
 
 ## Overview
 
-- **One specification format.** `['trim', 'email', 'length' => ['min' => 3]]`
-  can come from code, attributes or configuration. The builder rejects every
-  malformed entry instead of skipping it.
-- **Immutable pipelines.** `withProcessor()` returns a new pipeline, so one
-  instance is safe to share across requests on long-running runtimes.
-- **A pipeline is a processor.** `Pipeline` implements the contract's
-  `Processor`, so a whole pipeline can be a stage of another, a registered
-  processor, or the processor of any consumer of the port, such as
-  kariricode/event-dispatcher's `ProcessorPipelineBridge`.
-- **Fails closed.** A failing stage stops the pipeline with a coded exception
-  that never repeats the rejected value; collecting every error is an
-  explicit opt-in.
-- **Resilience through the contract.** Circuit breaker, rate limit and retry
-  are decorators over `kariricode/contract` ports, so any implementation fits.
+A step is a class with one method, `process(mixed $input): mixed`: the `Processor`
+interface of kariricode/contract. The API calls a step in a pipeline a *stage*. A
+pipeline gives each step the output of the one before it. You put the steps
+together in PHP, or register them under names and let an array of names and options
+decide which ones run.
+
+| You want to … | Use | See |
+|---|---|---|
+| Clean a value and then validate it | a pipeline of two steps | [Usage](#usage) |
+| Choose the steps in configuration, per tenant or per import | the registry and the builder | [Specification format](#specification-format) |
+| Declare the steps on the property they apply to | the `#[Process]` attribute, read by your code | [Specification format](#specification-format) |
+| Stop at the first failure and know the step | the default behaviour | [Handling failures](#handling-failures) |
+| Report every error of a form at once | the collect-all handler | [Handling failures](#handling-failures) |
+| Measure each step | an observer | [Metrics](#metrics) |
+| Call an unstable or limited API in a step | the retry, circuit breaker and rate limit decorators | [Resilience](#resilience) |
+
+The library runs steps; it brings none of its own. Write them, or use the
+processors of kariricode/sanitizer, kariricode/validator, kariricode/transformer,
+kariricode/normalizer, kariricode/mapper and kariricode/serializer. For streams of
+records with checkpoints, use kariricode/dataflow; for work in another process,
+kariricode/queue.
+
+## Features
+
+- **Pipelines that do not change** — adding a step, another pipeline or an observer
+  returns a new pipeline, so one instance can serve many requests when its steps
+  keep no state ([ADR-001](docs/adr/ADR-001-immutable-pipeline.md)).
+- **Pipelines inside pipelines** — a pipeline is itself a `Processor`: use it as a
+  step of another one, register it under a name, or give it to any code that takes
+  the port, such as kariricode/event-dispatcher's `ProcessorPipelineBridge`.
+- **Named steps by context** — the registry keeps `trim` of `sanitizer` apart from
+  `trim` of `import`, and lists what it holds
+  ([ADR-002](docs/adr/ADR-002-context-based-registry.md)).
+- **Pipelines from data** — a specification such as
+  `['trim', 'length' => ['min' => 3]]` can come from code, configuration or an
+  attribute. It can only name registered steps, a malformed entry stops the build,
+  and a step with options runs on its own copy
+  ([Specification format](#specification-format)).
+- **Two ways to fail** — by default the first failure stops the pipeline with the
+  name and the position of the step. Collect-all is opt-in: it records each error
+  and goes on ([Handling failures](#handling-failures)).
+- **Results of a run** — a collection holds errors, warnings and the order in which
+  the steps ran, and can take in the results of another run.
+- **Metrics per step** — an observer receives each step's position, name, duration
+  and failure. Without one, the clock is not read ([Metrics](#metrics)).
+- **Resilience** — retry, circuit breaker and rate limit wrap one step each. They
+  need an implementation of the contract's ports: kariricode/circuit-breaker and
+  kariricode/rate-limiter are two, and your own fits as well
+  ([Resilience](#resilience)).
+- **Decorators of your own** — implement `ProcessorDecorator`, and failures and
+  metrics still carry the name of the step inside
+  ([ADR-006](docs/adr/ADR-006-observability-model.md)).
+- **Coded failures** — each exception carries its code and its data as typed
+  properties, and its message never repeats the input ([Errors](#errors)).
 
 ## Requirements
 
-Requires PHP ^8.4 and [`kariricode/contract`](https://github.com/KaririCode-PHP/contract) ^2.11. The minimum compatible 2.11.0 release is published; Composer resolves a compatible release. The repository's lock pins the version tested by its own quality gates.
+PHP ^8.4 and [`kariricode/contract`](https://github.com/KaririCode-PHP/contract) ^2.11, which Composer installs.
 
 ## Installation
 
@@ -131,6 +178,25 @@ that is not configurable) fails the build with
 `InvalidProcessorConfigurationException`. The registered instance is never
 modified.
 
+`#[Process]` carries such a specification on a property. This package does not scan
+your classes: read the attribute and give its `processors` to the builder.
+
+```php
+use KaririCode\ProcessorPipeline\Attribute\Process;
+
+final class SignUp
+{
+    #[Process(processors: ['trim'])]
+    public string $name = '  Ana ';
+}
+
+$property = new ReflectionProperty(SignUp::class, 'name');
+$attribute = $property->getAttributes(Process::class)[0]->newInstance();
+$pipeline = $builder->buildPipeline('sanitizer', $attribute->processors);
+
+assert($pipeline->process((new SignUp())->name) === 'Ana');
+```
+
 ## Handling failures
 
 A failing stage stops the pipeline. The exception names the stage and keeps
@@ -176,6 +242,8 @@ assert(array_keys($results->errors) === [EmailValidator::class]);
 ```
 
 Without `haltOnError: false`, the handler records the failure and rethrows it.
+The collection keeps the message of each exception as the step wrote it, so a step
+that puts the value in its message puts it there too.
 
 ## Metrics
 
@@ -238,11 +306,18 @@ $pipeline = $pipeline->withProcessor($stage);
 | `CircuitBreakerProcessor` | `ManualCircuitBreaker` | the breaker's `CallNotPermittedException`, with `retryAfterSeconds` |
 | `RateLimitedProcessor` | `RateLimiter` | `RateLimitExceededException` (8530), with `retryAfterSeconds` |
 
-The default retry wait blocks the process; on PHP-FPM keep attempts few and
-delays capped.
+Inside a pipeline, each of these reaches the caller as the `getPrevious()` of the
+`PipelineExecutionException`. The number of attempts and the delays come from the
+policy. The default retry wait blocks the process; on PHP-FPM keep attempts few and
+delays capped, or pass your own `wait`.
 
 ## Limits
 
+- Stages run one after the other in the calling process: there are no branches, no parallel stages and no resuming after a crash.
+- `RetryingProcessor` sets no maximum of its own: a policy that always answers yes retries without end. A retried stage runs again from its start, so what it writes elsewhere must allow repetition ([ADR-008](docs/adr/ADR-008-resilience-decorators-over-contract-ports.md)).
+- Collect-all mode catches every `\Throwable`, a programming error included, and passes the rejected value on: check the results before you use the output ([ADR-007](docs/adr/ADR-007-exception-model-and-fail-closed-defaults.md)).
+- Registering a second processor under the same context and name replaces the first one without an error. The reference of [`ProcessorRegistry`](src/ProcessorRegistry.php), section 6.6, shows a guard for it.
+- `withPipeline()` takes the stages of the other pipeline, not its observer.
 - A stage cannot be interrupted: `stage.timeout` is not implemented at ARFA level 1 ([SPEC-001](docs/spec/SPEC-001-processor-pipeline.md), [ADR-008](docs/adr/ADR-008-resilience-decorators-over-contract-ports.md)).
 - An observer that throws aborts the run: the pipeline does not swallow observer errors ([ADR-006](docs/adr/ADR-006-observability-model.md)).
 - Consumers depend on the concrete `Pipeline`, `ProcessorBuilder` and `ProcessorRegistry`; the contract's interfaces of those names are not implemented ([ADR-004](docs/adr/ADR-004-contract-compatibility.md)).
@@ -268,11 +343,11 @@ delays capped.
 
 ## Ecosystem
 
-```
+```text
 kariricode/contract  (Processor, ConfigurableProcessor, resilience ports, exception families)
         ▲
         │ implements / consumes
-kariricode/processor-pipeline ◀── validator, sanitizer, transformer (register processors)
+kariricode/processor-pipeline ◀── sanitizer, validator, transformer, normalizer, mapper, serializer (provide processors)
         │ decorators over ports
         ▼
 kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
@@ -280,8 +355,8 @@ kariricode/circuit-breaker, kariricode/rate-limiter (implementations, optional)
 
 ## Errors
 
-Every exception is a final class whose family of `kariricode/contract` says
-who can fix it (KaririCode Specification 4.8.1 §8.4), its message starts with
+Every exception the package throws is a final class under `ProcessorPipelineException`; its family of `kariricode/contract` says
+who can fix it (KaririCode Specification §8.4), its message starts with
 `[PP_<code>]`, and what a handler needs is a typed property: no message
 repeats a caller's value.
 
@@ -303,7 +378,7 @@ class each ([ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). The historical [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) records measurements of version 4.1.0 on the identified CI revision. It is not a fresh admission result for a subsequent revision. Earlier records remain in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -312,7 +387,8 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | OWASP ASVS | 5.0, level 2 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The records of earlier versions
+are in [docs/quality](docs/quality).
 
 ## Compatibility
 
@@ -322,13 +398,7 @@ The 16 public types tagged `@api` are covered: within a major version, a release
 
 The package keeps no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`, ADR-009).
 
-Install `kcode` 1.14.0 once (PHP 8.4+):
-
-```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar.sha256
-sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
-```
+Install once the `kcode` release that [`ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (PHP 8.4+).
 
 From the repository root:
 
@@ -352,6 +422,7 @@ Specification 4.8.1 §13.4; [ADR-010](docs/adr/ADR-010-specification-4-8-1.md)).
 
 - [SPEC-001](docs/spec/SPEC-001-processor-pipeline.md): types, algorithms, error model, migration from 1.x
 - [ADR-001 … ADR-010](docs/adr/): design decisions
+- [Documentation index](docs/README.md), with the quality records
 - [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md)
 
 Class docblocks hold the detailed reference; their examples run in the test
