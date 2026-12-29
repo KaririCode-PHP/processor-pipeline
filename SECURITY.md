@@ -45,6 +45,16 @@ The package declares OWASP ASVS 5.0 level 2 in `composer.json`
 (`extra.kariricode.asvs`). The fail-closed behaviours above are tested in the
 `fail-closed` group, run by `composer security`.
 
+## Supply chain
+
+- The one runtime dependency is `kariricode/contract` (shared interfaces).
+- `composer.lock` and `devkit.lock` are committed. `composer security` audits the
+  runtime and the toolchain, scans the tree for secrets and runs the fail-closed tests.
+- `composer sbom` writes a CycloneDX 1.5 document; CI keeps it as a build artifact.
+- CI checks the SHA-256 of KaririCode DevKit before it runs and pins every action by its
+  full commit SHA.
+- Each release is a signed tag (Specification 4.11.0 §32.2).
+
 ## ASVS 5.0 requirement map
 
 ASVS verifies applications, so each row names what the package does toward
