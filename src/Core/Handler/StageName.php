@@ -36,6 +36,6 @@ final class StageName
             $processor = $processor->innerProcessor();
         }
 
-        return $processor::class;
+        return explode("\0", $processor::class, 2)[0];
     }
 }

@@ -32,7 +32,7 @@ the failures it reports and the waits it performs.
 |---|---|---|
 | Specifications built from external input (JSON, admin UI, tenant settings) | invoking code the operator did not intend | the registry is an allowlist; the builder rejects every malformed entry (ADR-003, ProcessorRegistry §16) |
 | A processor that rejects input | later stages running on the rejected value | `ProcessorHandler` fails closed by default; collect-all mode is explicit (ADR-007) |
-| Exception messages | user input or secrets reaching logs and responses | messages hold codes, stage indexes and class names only; caller values stay in `$context` (ADR-007). PHP puts the file path in the name of an anonymous class, so use named classes as stages |
+| Exception messages | user input or secrets reaching logs and responses | messages hold codes, stage indexes and class names only; caller values stay in `$context` (ADR-007). stage names omit the anonymous class path suffix. Use named classes to distinguish anonymous stages with the same prefix |
 | Messages in a result collection | personal data reaching logs | documented practice: log identities, keys and counts, not messages (ProcessingResultCollection §21) |
 | Retries with blocking waits | exhausting PHP-FPM workers | the policy bounds attempts; delays should stay capped (RetryingProcessor) |
 | Rate-limit keys (IP addresses, tenant ids) | disclosure through errors | never copied into messages or context (RateLimitExceededException) |

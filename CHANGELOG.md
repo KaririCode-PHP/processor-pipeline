@@ -5,6 +5,10 @@ Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
 ## [Unreleased]
 
+### Fixed
+
+- Remove anonymous stage paths and document breaker accounting.
+
 ### Documentation
 
 - SECURITY.md has a section on the supply chain: the runtime dependencies, the locks and

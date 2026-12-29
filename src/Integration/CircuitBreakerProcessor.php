@@ -18,6 +18,9 @@ use KaririCode\ProcessorPipeline\Core\Handler\ProcessorDecorator;
  * its permit exactly once — `recordSuccess()` or `recordFailure()` with the
  * error, which the breaker classifies (validation errors need not count).
  *
+ * With retry outside the breaker and the rate limiter inside it, a rate-limit
+ * denial reaches recordFailure() and counts according to the breaker policy.
+ *
  * Side effects: every call acquires and settles a permit, which writes the
  * breaker's state — possibly a shared store such as Redis. Thread-safety and
  * cross-process behaviour are the breaker's (kariricode/circuit-breaker).
