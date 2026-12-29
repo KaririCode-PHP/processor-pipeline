@@ -5,6 +5,11 @@ Keep a Changelog; versions follow Semantic Versioning (Spec V4.3.3 §32).
 
 ## [Unreleased]
 
+### Documentation
+
+- SECURITY.md has a section on the supply chain: the runtime dependencies, the locks and
+  what CI and a release check.
+
 ## [4.1.2] - 2026-12-28
 
 ### Security
