@@ -14,6 +14,18 @@ use PHPUnit\Framework\TestCase;
 final class StageNameTest extends TestCase
 {
     #[Test]
+    public function reviewOmitsAnonymousSourceLocation(): void
+    {
+        $stage = new class implements Processor {
+            public function process(mixed $input): mixed
+            {
+                return $input;
+            }
+        };
+        self::assertSame(Processor::class . '@anonymous', StageName::of($stage));
+    }
+
+    #[Test]
     public function walksExactlyMaxDecoratorDepthHops(): void
     {
         $inner = StubProcessor::identity();

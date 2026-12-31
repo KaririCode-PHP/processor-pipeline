@@ -223,8 +223,8 @@ final class ProcessorHandlerTest extends TestCase
 
         new ProcessorHandler($decorator, $results, haltOnError: false)->process('x');
 
-        $this->assertSame([$failing::class], $results->executionTrace);
-        $this->assertSame([$failing::class], array_keys($results->errors));
+        $this->assertSame([Processor::class . "@anonymous"], $results->executionTrace);
+        $this->assertSame([Processor::class . "@anonymous"], array_keys($results->errors));
     }
 
     #[\PHPUnit\Framework\Attributes\Group('fail-closed')]
